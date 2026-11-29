@@ -57,6 +57,10 @@ async function testDesktop() {
       const option=studio.getByRole("button", { name, exact:true });
       await option.click();
       assert.equal(await option.getAttribute("aria-pressed"), "true");
+      await page.waitForFunction(expected => {
+        const hero = document.querySelector("[data-preview-layout]")?.firstElementChild;
+        return hero && getComputedStyle(hero).borderTopLeftRadius === expected;
+      }, radius, { timeout: 5000 });
       assert.equal(await preview.evaluate(el=>getComputedStyle(el.firstElementChild).borderTopLeftRadius),radius,"Hero must apply the chosen corners");
     }
     assert.ok(await page.locator('a[href="/restaurants/login"]').filter({visible:true}).count(), "Login must be discoverable");
