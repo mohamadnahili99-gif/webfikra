@@ -14,7 +14,7 @@ type ItemDraft = { id: string; category_id: string; name: string; name_en: strin
 const blankRestaurant: Draft = {
   slug: "", name: "", name_en: "", description: "", description_en: "", whatsapp: "", address: "", hours: "",
   instagram: "", tiktok: "", logo_url: "", cover_url: "",
-  accent_color: "#EF9754", currency: "LBP", published: false,
+  accent_color: "#EF9754", menu_layout:"grid", font_style:"modern", theme_background:"#FBF7F0", theme_surface:"#FFFFFF", theme_text:"#241B15", currency: "LBP", published: false,
 };
 const blankCategory: CategoryDraft = { id: "", name: "", name_en: "", position: 0, visible: true };
 const blankItem: ItemDraft = { id: "", category_id: "", name: "", name_en: "", description: "", description_en: "", price: "0", image_url: "", position: 0, visible: true };
@@ -282,12 +282,18 @@ export default function RestaurantPortal() {
                       </button>
                     ))}
                   </div>
-                  <div className="mt-5 overflow-hidden rounded-2xl border border-[#e1d2c5] bg-[#fbf7f0]">
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    <label className={label}>تخطيط المنيو<select className={input} value={restaurant.menu_layout} onChange={e=>editRestaurant("menu_layout",e.target.value as Draft["menu_layout"])}><option value="grid">بطاقات</option><option value="list">قائمة بالصور</option><option value="compact">قائمة مختصرة</option></select></label>
+                    <label className={label}>نوع الخط<select className={input} value={restaurant.font_style} onChange={e=>editRestaurant("font_style",e.target.value as Draft["font_style"])}><option value="modern">عصري</option><option value="classic">كلاسيكي</option></select></label>
+                    {([["theme_background","الخلفية"],["theme_surface","البطاقات"],["theme_text","النصوص"]] as const).map(([key,name])=><label key={key} className="flex items-center justify-between gap-2 rounded-xl border border-[#ded2c6] p-3 text-xs font-bold">{name}<input type="color" value={restaurant[key]} onChange={e=>editRestaurant(key,e.target.value)} className="h-9 w-12"/></label>)}
+                    <button type="button" onClick={()=>setRestaurant(r=>({...r,menu_layout:"grid",font_style:"modern",theme_background:"#FBF7F0",theme_surface:"#FFFFFF",theme_text:"#241B15",accent_color:"#EF9754"}))} className="rounded-xl border border-[#ded2c6] p-3 text-xs font-bold">استعادة التصميم الافتراضي</button>
+                  </div>
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-[#e1d2c5]" style={{backgroundColor:restaurant.theme_background,color:restaurant.theme_text,fontFamily:restaurant.font_style==="classic"?"Georgia, serif":"system-ui, sans-serif"}}>
                     <div className="bg-[#302017] p-5 text-white">
                       <p className="text-xs font-bold">معاينة اللون</p>
                       <p className="mt-2 text-xl font-black">{restaurant.name || "اسم مطعمك"}</p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+                    <div className="m-3 flex flex-wrap items-center justify-between gap-3 rounded-xl p-5" style={{backgroundColor:restaurant.theme_surface}}>
                       <div><p className="font-bold">صنف تجريبي</p><p className="mt-1 text-sm font-bold" style={{color:restaurant.accent_color}}>{restaurant.currency==="LBP"?"120,000 ل.ل.":"$5.00"}</p></div>
                       <span className="rounded-full px-5 py-3 text-xs font-black text-white" style={{backgroundColor:restaurant.accent_color}}>إضافة +</span>
                     </div>
@@ -409,7 +415,7 @@ function toDraft(r: Restaurant): Draft {
   return {
     slug: r.slug, name: r.name, name_en: r.name_en, description: r.description, description_en: r.description_en, whatsapp: r.whatsapp, address: r.address,
     hours: r.hours, instagram: r.instagram, tiktok: r.tiktok, logo_url: r.logo_url, cover_url: r.cover_url,
-    accent_color: r.accent_color, currency: r.currency, published: r.published,
+    accent_color: r.accent_color, menu_layout:r.menu_layout, font_style:r.font_style, theme_background:r.theme_background, theme_surface:r.theme_surface, theme_text:r.theme_text, currency: r.currency, published: r.published,
   };
 }
 function errorMessage(error: unknown) {

@@ -18,6 +18,11 @@ export type Restaurant = {
   logo_url: string;
   cover_url: string;
   accent_color: string;
+  menu_layout: "grid" | "list" | "compact";
+  font_style: "modern" | "classic";
+  theme_background: string;
+  theme_surface: string;
+  theme_text: string;
   currency: "USD" | "LBP";
   published: boolean;
 };

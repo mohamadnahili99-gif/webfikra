@@ -4,7 +4,7 @@ import {
   type Restaurant,
 } from "@/lib/platform";
 
-const columns = "id,owner_id,slug,name,name_en,description,description_en,whatsapp,address,hours,instagram,tiktok,logo_url,cover_url,accent_color,currency,published";
+const columns = "id,owner_id,slug,name,name_en,description,description_en,whatsapp,address,hours,instagram,tiktok,logo_url,cover_url,accent_color,currency,published,menu_layout,font_style,theme_background,theme_surface,theme_text";
 
 function parseRestaurant(input: Record<string, unknown>) {
   const slug = cleanText(input.slug, 40).toLowerCase();
@@ -20,6 +20,14 @@ function parseRestaurant(input: Record<string, unknown>) {
   const logo_url = cleanText(input.logo_url, 1000);
   const cover_url = cleanText(input.cover_url, 1000);
   const accent_color = typeof input.accent_color === "string" ? input.accent_color : "#EF9754";
+  const menu_layout = input.menu_layout ?? "grid";
+  const font_style = input.font_style ?? "modern";
+  const theme_background = input.theme_background ?? "#FBF7F0";
+  const theme_surface = input.theme_surface ?? "#FFFFFF";
+  const theme_text = input.theme_text ?? "#241B15";
+  if (menu_layout !== "grid" && menu_layout !== "list" && menu_layout !== "compact") return { error: "تخطيط غير صالح" };
+  if (font_style !== "modern" && font_style !== "classic") return { error: "خط غير صالح" };
+  if (![theme_background,theme_surface,theme_text].every(v=>typeof v==="string" && /^#[0-9a-fA-F]{6}$/.test(v))) return { error: "ألوان التصميم غير صالحة" };
   const currency = input.currency;
   const published = input.published === true;
   if (!slugIsValid(slug)) return { error: "الرابط يجب أن يكون 3–40 حرفاً إنجليزياً صغيراً أو رقماً أو شرطة" };
@@ -29,7 +37,7 @@ function parseRestaurant(input: Record<string, unknown>) {
   if (!validSocial(instagram) || !validSocial(tiktok)) return { error: "رابط إنستغرام أو تيك توك غير صالح" };
   if (!/^#[0-9a-fA-F]{6}$/.test(accent_color)) return { error: "رمز اللون غير صالح" };
   if (currency !== "USD" && currency !== "LBP") return { error: "العملة غير مدعومة" };
-  return { values: { slug, name, name_en, whatsapp, description, description_en, address, hours, instagram, tiktok, logo_url, cover_url, accent_color, currency, published } };
+  return { values: { slug, name, name_en, whatsapp, description, description_en, address, hours, instagram, tiktok, logo_url, cover_url, accent_color, currency, published, menu_layout, font_style, theme_background, theme_surface, theme_text } };
 }
 
 export async function GET() {

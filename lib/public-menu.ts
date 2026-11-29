@@ -16,6 +16,11 @@ export type PublishedRestaurant = {
   logo_url: string;
   cover_url: string;
   accent_color: string;
+  menu_layout: "grid" | "list" | "compact";
+  font_style: "modern" | "classic";
+  theme_background: string;
+  theme_surface: string;
+  theme_text: string;
   currency: "USD" | "LBP";
 };
 export type PublishedMenu = {
@@ -29,7 +34,7 @@ export async function getPublishedMenu(slug: string): Promise<PublishedMenu | nu
   try {
     const restaurantResult = await supabase(
       "/rest/v1/wf_restaurants?slug=eq." + slug +
-      "&published=eq.true&select=id,slug,name,name_en,description,description_en,whatsapp,address,hours,instagram,tiktok,logo_url,cover_url,accent_color,currency&limit=1",
+      "&published=eq.true&select=id,slug,name,name_en,description,description_en,whatsapp,address,hours,instagram,tiktok,logo_url,cover_url,accent_color,currency,menu_layout,font_style,theme_background,theme_surface,theme_text&limit=1",
     );
     if (!restaurantResult.ok) return null;
     const rows = await readJson<PublishedRestaurant[]>(restaurantResult);

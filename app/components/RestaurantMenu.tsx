@@ -48,11 +48,15 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
     window.open("https://wa.me/" + restaurant.whatsapp + "?text=" + encodeURIComponent(lines), "_blank", "noopener,noreferrer");
   }
 
+  const layout = restaurant.menu_layout || "grid";
+  const background = restaurant.theme_background || "#FBF7F0";
+  const surface = restaurant.theme_surface || "#FFFFFF";
+  const foreground = restaurant.theme_text || "#241B15";
   const heroImage = restaurant.cover_url.startsWith("https://") ? restaurant.cover_url : "";
   const logoImage = restaurant.logo_url.startsWith("https://") ? restaurant.logo_url : "";
 
   return (
-    <main lang={language} dir={arabic ? "rtl" : "ltr"} className="min-h-screen bg-[#fbf7f0] text-[#241b15]">
+    <main lang={language} dir={arabic ? "rtl" : "ltr"} className="min-h-screen" style={{backgroundColor:background,color:foreground,fontFamily:restaurant.font_style==="classic"?"Georgia, serif":"system-ui, sans-serif"}}>
       <header className="sticky top-0 z-40 border-b border-[#e3d9ca] bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -92,16 +96,16 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
         {categories.length === 0 ? <p className="mt-12 rounded-2xl bg-white p-8 text-center text-[#8d7463]">{t("لا توجد أقسام منشورة بعد", "No menu categories published yet")}</p> : (
           <>
             <h2 className="mb-6 mt-10 text-3xl font-black">{itemName(categories.find((c)=>c.id===activeCategory) || {name:"",name_en:""})}</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className={layout==="grid"?"grid gap-5 sm:grid-cols-2 lg:grid-cols-3":"grid gap-3"}>
               {shownItems.map((item)=>(
-                <article key={item.id} className="overflow-hidden rounded-[25px] border border-[#e4d7c9] bg-white shadow-[0_8px_24px_rgba(47,28,14,.045)]">
-                  {item.image_url.startsWith("https://") ? <div role="img" aria-label={itemName(item)} className="h-48 bg-[#e9ded2] bg-cover bg-center" style={{backgroundImage:"url(" + JSON.stringify(item.image_url) + ")"}}/> : <div className="grid h-40 place-items-center bg-[#ede3d8] text-5xl" aria-hidden="true">🍽️</div>}
-                  <div className="p-5">
+                <article key={item.id} className={"overflow-hidden rounded-[25px] border border-[#e4d7c9] shadow-[0_8px_24px_rgba(47,28,14,.045)] "+(layout==="list"?"flex items-stretch":layout==="compact"?"":"")} style={{backgroundColor:surface,color:foreground}}>
+                  {layout==="compact" ? null : item.image_url.startsWith("https://") ? <div role="img" aria-label={itemName(item)} className={(layout==="list"?"w-24 shrink-0 self-stretch sm:w-40":"h-48")+" bg-[#e9ded2] bg-cover bg-center"} style={{backgroundImage:"url(" + JSON.stringify(item.image_url) + ")"}}/> : <div className={"grid place-items-center bg-[#ede3d8] text-5xl "+(layout==="list"?"w-24 shrink-0 sm:w-40":"h-40")} aria-hidden="true">🍽️</div>}
+                  <div className={layout==="compact"?"min-w-0 flex-1 p-3":"min-w-0 flex-1 p-5"}>
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="text-lg font-black">{itemName(item)}</h3>
                       <span className="shrink-0 font-black" style={{color:accent}}>{money(Number(item.price))}</span>
                     </div>
-                    {itemDetails(item) && <p className="mt-2 min-h-[43px] text-sm leading-6 text-[#8b7668]">{itemDetails(item)}</p>}
+                    {itemDetails(item) && <p className="mt-2 text-sm leading-6 opacity-80">{itemDetails(item)}</p>}
                     <div className="mt-6 flex items-center justify-between gap-3">
                       <button type="button" className="rounded-full px-5 py-2.5 text-sm font-black text-white" style={{backgroundColor:accent}} onClick={() => changeQuantity(item.id,1)}>{t("إضافة +", "Add +")}</button>
                       <div className="flex items-center gap-3">
