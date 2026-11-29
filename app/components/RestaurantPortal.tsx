@@ -19,6 +19,13 @@ const blankRestaurant: Draft = {
 const blankCategory: CategoryDraft = { id: "", name: "", name_en: "", position: 0, visible: true };
 const blankItem: ItemDraft = { id: "", category_id: "", name: "", name_en: "", description: "", description_en: "", price: "0", image_url: "", position: 0, visible: true };
 
+const accentPresets = [
+  ["برتقالي دافئ", "#B85C26"], ["ذهبي", "#967018"], ["أحمر", "#B52E38"],
+  ["خمري", "#792D49"], ["زيتي", "#566B32"], ["زمردي", "#087F65"],
+  ["كحلي", "#254B83"], ["بنفسجي", "#7045A0"], ["تركواز", "#087E88"],
+  ["وردي", "#B44D77"], ["بني", "#79533A"], ["فحمي", "#343434"],
+] as const;
+
 const input = "mt-2 w-full rounded-xl border border-[#dfd3c6] bg-white px-4 py-3 text-sm text-[#2d2119] outline-none placeholder:text-[#a7988b] focus:border-[#b9794a] focus:ring-2 focus:ring-[#e6b48e]/20";
 const label = "block text-sm font-bold text-[#473529]";
 type Json = Record<string, unknown>;
@@ -265,6 +272,27 @@ export default function RestaurantPortal() {
                 <label className={label}>لون العلامة
                   <div className="mt-2 flex items-center gap-3"><input aria-label="اختيار اللون" type="color" value={restaurant.accent_color} onChange={e=>editRestaurant("accent_color",e.target.value)} className="h-11 w-14 cursor-pointer rounded-lg border border-[#ddc7b5]"/><span dir="ltr" className="text-sm">{restaurant.accent_color}</span></div>
                 </label>
+                <div className="rounded-2xl border border-[#e1d2c5] bg-white p-5 sm:col-span-2">
+                  <h3 className="font-black">استوديو ألوان المطعم</h3>
+                  <p className="mt-2 text-xs text-[#796452]">اختر لوناً جاهزاً أو خصّص اللون بنفسك. احفظ البيانات لتطبيقه على المنيو.</p>
+                  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {accentPresets.map(([name,color]) => (
+                      <button key={color} type="button" aria-pressed={restaurant.accent_color.toLowerCase()===color.toLowerCase()} onClick={()=>editRestaurant("accent_color",color)} className="flex items-center gap-2 rounded-xl border border-[#ded2c6] p-3 text-xs font-bold aria-pressed:ring-2 aria-pressed:ring-[#79533A]">
+                        <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full" style={{backgroundColor:color}}/>{name}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-[#e1d2c5] bg-[#fbf7f0]">
+                    <div className="bg-[#302017] p-5 text-white">
+                      <p className="text-xs font-bold">معاينة اللون</p>
+                      <p className="mt-2 text-xl font-black">{restaurant.name || "اسم مطعمك"}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+                      <div><p className="font-bold">صنف تجريبي</p><p className="mt-1 text-sm font-bold" style={{color:restaurant.accent_color}}>{restaurant.currency==="LBP"?"120,000 ل.ل.":"$5.00"}</p></div>
+                      <span className="rounded-full px-5 py-3 text-xs font-black text-white" style={{backgroundColor:restaurant.accent_color}}>إضافة +</span>
+                    </div>
+                  </div>
+                </div>
                 <label className={label+" sm:col-span-2"}>نبذة المطعم
                   <textarea value={restaurant.description} maxLength={1200} rows={3} onChange={e=>editRestaurant("description",e.target.value)} className={input+" resize-y"} />
                 </label>
