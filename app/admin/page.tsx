@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import RestaurantPortal from "../../components/RestaurantPortal";
+import RestaurantPortal from "../components/RestaurantPortal";
 
 export const metadata: Metadata = {
   title: "إدارة WEBFIKRA الخاصة",
