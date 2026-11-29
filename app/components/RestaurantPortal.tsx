@@ -51,6 +51,9 @@ export default function RestaurantPortal() {
   const [items, setItems] = useState<MenuItem[]>([]);
   const [category, setCategory] = useState<CategoryDraft>(blankCategory);
   const [item, setItem] = useState<ItemDraft>(blankItem);
+  const [itemSearch, setItemSearch] = useState("");
+  const [itemCategoryFilter, setItemCategoryFilter] = useState("");
+  const [itemVisibility, setItemVisibility] = useState("all");
   const [tab, setTab] = useState<Tab>("restaurant");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -105,11 +108,14 @@ export default function RestaurantPortal() {
     setSelectedId(id);
     setRestaurant(toDraft(found));
     setTab("restaurant"); setCategory(blankCategory); setItem(blankItem);
+    setItemSearch(""); setItemCategoryFilter(""); setItemVisibility("all");
+    setCategories([]); setItems([]);
     setError(""); setNotice("");
   }
   function newRestaurant() {
     setSelectedId(""); setRestaurant(blankRestaurant); setCategories([]); setItems([]);
     setTab("restaurant"); setError(""); setNotice(""); setCategory(blankCategory); setItem(blankItem);
+    setItemSearch(""); setItemCategoryFilter(""); setItemVisibility("all");
   }
   function editRestaurant<K extends keyof Draft>(key: K, value: Draft[K]) {
     setRestaurant((current) => ({ ...current, [key]: value }));
@@ -157,7 +163,9 @@ export default function RestaurantPortal() {
     event.preventDefault(); if (!selectedId || busy) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const result = { ...item, price: Number(item.price), restaurant_id: selectedId };
+      const price = Number(item.price);
+      if (!item.price.trim() || !Number.isFinite(price) || price < 0 || price > 9999999999.99 || Math.round(price * 100) / 100 !== price) throw new Error("أدخل سعراً صالحاً لا يتجاوز منزلتين عشريتين.");
+      const result = { ...item, price, restaurant_id: selectedId };
       await send("/api/portal/items", item.id ? "PATCH" : "POST", result);
       await loadMenu(selectedId); setItem(blankItem); setNotice("تم حفظ الصنف.");
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
@@ -206,6 +214,12 @@ export default function RestaurantPortal() {
     <Link href="/restaurants/login" className="mt-7 inline-flex rounded-full bg-[#f0a66e] px-6 py-4 font-black text-[#24160f]">تسجيل الدخول ↗</Link>
   </div></Shell>;
 
+  const filteredItems = items.filter(i => {
+    const q = itemSearch.trim().toLowerCase();
+    return (!q || [i.name,i.name_en,i.description,i.description_en].some(v=>v.toLowerCase().includes(q)))
+      && (!itemCategoryFilter || i.category_id === itemCategoryFilter)
+      && (itemVisibility === "all" || i.visible === (itemVisibility === "visible"));
+  });
   const publicLink = selectedId ? "/r/" + restaurant.slug : "";
   const qrUrl = typeof window !== "undefined" && publicLink
     ? "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" + encodeURIComponent(window.location.origin + publicLink)
@@ -225,14 +239,14 @@ export default function RestaurantPortal() {
       <div className="mx-auto max-w-7xl px-5 pb-28 pt-9">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-xs font-black tracking-widest text-[#b16b40]">RESTAURANT WORKSPACE</p><h1 className="mt-3 text-3xl font-black sm:text-4xl">إدارة مطاعمك</h1><p className="mt-3 text-sm text-[#766658]">أضف الأقسام والأصناف، ثم انشر منيو مطعمك عندما يصبح جاهزاً.</p></div>
-          <button type="button" onClick={newRestaurant} className="rounded-full bg-[#ad6638] px-6 py-3 text-sm font-black text-white">+ مطعم جديد</button>
+          <button type="button" onClick={newRestaurant} disabled={busy} className="rounded-full bg-[#ad6638] px-6 py-3 text-sm font-black text-white">+ مطعم جديد</button>
         </div>
         <div className="mt-8 grid gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
           <aside className="self-start rounded-3xl border border-[#e1d3c6] bg-white p-5">
             <p className="mb-4 text-xs font-black text-[#b18366]">المطاعم ({restaurants.length})</p>
             {restaurants.length === 0 && <p className="text-sm leading-7 text-[#846f62]">لم تُضف مطعماً بعد. ابدأ بملء البيانات.</p>}
             <div className="space-y-2">{restaurants.map((r)=>(
-              <button key={r.id} type="button" onClick={()=>selectRestaurant(r.id)} className={selectedId===r.id?"w-full rounded-xl bg-[#f2dfd0] px-4 py-3 text-right text-sm font-black":"w-full rounded-xl px-4 py-3 text-right text-sm font-bold hover:bg-[#f5eee7]"}>
+              <button key={r.id} type="button" onClick={()=>selectRestaurant(r.id)} disabled={busy} className={selectedId===r.id?"w-full rounded-xl bg-[#f2dfd0] px-4 py-3 text-right text-sm font-black":"w-full rounded-xl px-4 py-3 text-right text-sm font-bold hover:bg-[#f5eee7]"}>
                 <span className="block">{r.name}</span><span className="mt-1 block text-[11px] font-normal text-[#8a7465]">{r.published ? "منشور" : "مسودة"} · {r.slug}</span>
               </button>))}
             </div>
@@ -380,11 +394,20 @@ export default function RestaurantPortal() {
                   </div>
                 </form>
               )}
-              <div className="mt-8 space-y-3">{items.map(i=><div key={i.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4d8cd] bg-white p-4">
+              <div className="mt-8 rounded-2xl border border-[#e4d8cd] bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-black">قائمة الأصناف</h3><span className="text-xs text-[#796452]">{filteredItems.length} من {items.length} صنف</span></div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  <label className={label}>بحث<input type="search" className={input} value={itemSearch} onChange={e=>setItemSearch(e.target.value)} placeholder="اسم الصنف أو المكونات"/></label>
+                  <label className={label}>القسم<select className={input} value={itemCategoryFilter} onChange={e=>setItemCategoryFilter(e.target.value)}><option value="">كل الأقسام</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+                  <label className={label}>الحالة<select className={input} value={itemVisibility} onChange={e=>setItemVisibility(e.target.value)}><option value="all">الكل</option><option value="visible">ظاهر</option><option value="hidden">مخفي</option></select></label>
+                </div>
+                <button type="button" onClick={()=>{setItemSearch("");setItemCategoryFilter("");setItemVisibility("all");}} className="mt-3 text-xs font-bold text-[#9f6039]">مسح الفلاتر</button>
+              </div>
+              <div className="mt-4 space-y-3">{filteredItems.map(i=><div key={i.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4d8cd] bg-white p-4">
                 <div><p className="font-black">{i.name}</p><p className="mt-1 text-xs text-[#9b8171]">{categories.find(c=>c.id===i.category_id)?.name || "قسم"} · {restaurant.currency === "LBP" ? Math.round(Number(i.price)).toLocaleString("en-US")+" ل.ل." : "$"+Number(i.price).toFixed(2)} · {i.visible?"ظاهر":"مخفي"}</p></div>
                 <div className="flex gap-3 text-xs font-bold"><button type="button" className="text-[#9f6039]" onClick={()=>setItem({id:i.id,category_id:i.category_id,name:i.name,name_en:i.name_en,description:i.description,description_en:i.description_en,price:String(i.price),image_url:i.image_url,position:i.position,visible:i.visible})}>تعديل</button><button disabled={busy} type="button" onClick={()=>removeItem(i.id)} className="text-red-700">حذف</button></div>
               </div>)}</div>
-              {!items.length && <p className="mt-6 text-sm text-[#9b8371]">لم تُضف أصنافاً بعد.</p>}
+              {!filteredItems.length && <p className="mt-6 text-sm text-[#9b8371]">{items.length?"لا توجد أصناف تطابق البحث.":"لم تُضف أصنافاً بعد."}</p>}
             </section>}
           </div>
         </div>
