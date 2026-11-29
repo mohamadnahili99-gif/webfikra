@@ -134,11 +134,20 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
                 <div className="my-6 space-y-3 border-y border-[#e9dfd5] py-5">
                   {selectedItems.map((item)=>(
                     <div key={item.id} className="flex items-center justify-between gap-4 text-sm">
-                      <span className="font-semibold">{itemName(item)} × {cart[item.id]}</span>
-                      <span className="font-black">{money(Number(item.price)*cart[item.id])}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold">{itemName(item)}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <button type="button" aria-label={t("إنقاص " + itemName(item), "Decrease " + itemName(item))} onClick={() => changeQuantity(item.id,-1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">−</button>
+                          <span className="min-w-6 text-center font-bold" aria-live="polite">{cart[item.id]}</span>
+                          <button type="button" aria-label={t("زيادة " + itemName(item), "Increase " + itemName(item))} onClick={() => changeQuantity(item.id,1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">+</button>
+                          <button type="button" onClick={() => setCart(current => { const next = {...current}; delete next[item.id]; return next; })} className="px-2 py-2 text-xs font-bold text-red-700 underline">{t("حذف", "Remove")}</button>
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-black">{money(Number(item.price)*cart[item.id])}</span>
                     </div>
                   ))}
                 </div>
+                <button type="button" onClick={() => { setCart({}); setCustomer(""); setAddress(""); setNotes(""); }} className="mb-4 text-sm font-bold text-red-700 underline">{t("إلغاء الطلب وإفراغ السلة", "Cancel order and clear cart")}</button>
                 <p className="flex justify-between gap-3 text-xl font-black"><span>{t("الإجمالي", "Total")}</span><span>{money(total)}</span></p>
                 <p className="mt-2 text-xs text-[#8d7a6e]">{t("لا تُضاف رسوم توصيل إلى الطلب.", "No delivery fee is added to this order.")}</p>
                 <form onSubmit={placeOrder} className="mt-7 space-y-4">
