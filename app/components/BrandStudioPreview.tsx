@@ -62,7 +62,9 @@ export default function BrandStudioPreview({ arabic }: Props) {
   const luminance = rgb.map((c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
   const brightness = luminance[0] * 0.2126 + luminance[1] * 0.7152 + luminance[2] * 0.0722;
   const theme = { ...originalTheme, accent: colorValue, actionText: useCustomAccent ? (brightness > 0.18 ? "#171310" : "#ffffff") : originalTheme.actionText };
-  const radius = corners === "square" ? "4px" : corners === "soft" ? "12px" : "26px";
+  const radius = corners === "square" ? "0px" : corners === "soft" ? "12px" : "32px";
+  const buttonRadius = corners === "square" ? "0px" : corners === "soft" ? "8px" : "999px";
+  const wide = viewport === "desktop";
   const business = businesses[businessId];
   const displayName = name.trim() || (arabic ? "اسم مطعمك هنا" : "YOUR BRAND");
   const t = (ar: string, en: string) => arabic ? ar : en;
@@ -161,35 +163,33 @@ export default function BrandStudioPreview({ arabic }: Props) {
 
             <fieldset className="mt-8">
               <legend className="mb-3 text-sm font-bold text-white/85">{t("طريقة ترتيب المحتوى", "Layout style")}</legend>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid gap-2">
                 {([
-                  ["modern", "عصري", "Modern"],
-                  ["minimal", "بسيط", "Minimal"],
-                  ["editorial", "تحريري", "Editorial"],
-                ] as const).map(([id, ar, en]) => (
-                  <button type="button" key={id} aria-pressed={layoutId === id} onClick={() => setLayoutId(id)}
-                    className={layoutId === id ? "rounded-xl border border-[#e9a473] bg-[#e9a473]/15 px-2 py-3 text-xs font-black text-[#ffc69c]" : "rounded-xl border border-white/10 bg-white/[.035] px-2 py-3 text-xs text-white/70 hover:border-white/35"}>
-                    {t(ar,en)}
+                  ["modern","عصري","Modern","صورة جانبية وبطاقات بارزة","Split hero and feature cards"],
+                  ["minimal","بسيط","Minimal","عنوان مركزي وقائمة مرتبة","Centered intro and menu rows"],
+                  ["editorial","تحريري","Editorial","غلاف سينمائي وبطاقات مجلة","Full-bleed cover and editorial tiles"],
+                ] as const).map(([id,ar,en,descAr,descEn])=>(
+                  <button key={id} type="button" aria-pressed={layoutId===id} onClick={()=>setLayoutId(id)} className="flex items-center gap-3 rounded-xl border border-white/15 p-3 text-start transition hover:border-[#e9a473] aria-pressed:border-[#e9a473] aria-pressed:bg-[#e9a473]/15">
+                    <span aria-hidden="true" className="grid h-14 w-20 shrink-0 gap-1 rounded-md border border-white/20 bg-black/20 p-1.5">
+                      {id==="modern"?<><span className="grid grid-cols-2 gap-1"><span className="space-y-1 pt-1"><span className="block h-1 bg-[#e9a473]"/><span className="block h-1 w-2/3 bg-white/40"/></span><span className="bg-[#e9a473]/60"/></span><span className="grid grid-cols-3 gap-1">{[0,1,2].map(n=><span key={n} className="bg-white/25"/>)}</span></>:id==="minimal"?<><span className="mx-auto h-1.5 w-1/2 bg-[#e9a473]"/>{[0,1,2].map(n=><span key={n} className="h-1.5 bg-white/25"/>)}</>:<><span className="grid h-7 place-items-center bg-[#e9a473]/60"><span className="h-1 w-1/2 bg-white"/></span><span className="grid grid-cols-[2fr_1fr] gap-1"><span className="bg-white/30"/><span className="bg-white/20"/></span></>}
+                    </span>
+                    <span className="min-w-0 flex-1"><span className="block text-sm font-black">{t(ar,en)}</span><span className="mt-1 block text-[11px] leading-5 text-white/60">{t(descAr,descEn)}</span></span>
+                    {layoutId===id&&<span aria-hidden="true" className="text-[#f0a46e]">✓</span>}
                   </button>
                 ))}
               </div>
             </fieldset>
-
             <fieldset className="mt-7">
               <legend className="mb-3 text-sm font-bold text-white/85">{t("شكل الزوايا والأزرار", "Corners & buttons")}</legend>
               <div className="grid grid-cols-3 gap-2">
-                {([
-                  ["rounded", "دائري", "Rounded"],
-                  ["soft", "ناعم", "Soft"],
-                  ["square", "مستقيم", "Square"],
-                ] as const).map(([id, ar, en]) => (
-                  <button type="button" key={id} aria-pressed={corners === id} onClick={() => setCorners(id)}
-                    className={corners === id ? "rounded-xl border border-[#e9a473] bg-[#e9a473]/15 px-2 py-3 text-xs font-black text-[#ffc69c]" : "rounded-xl border border-white/10 bg-white/[.035] px-2 py-3 text-xs text-white/70 hover:border-white/35"}>
-                    {t(ar,en)}
+                {([["rounded","دائري","Rounded","32px","999px"],["soft","ناعم","Soft","12px","8px"],["square","مستقيم","Square","0px","0px"]] as const).map(([id,ar,en,r,br])=>(
+                  <button key={id} type="button" aria-pressed={corners===id} onClick={()=>setCorners(id)} className="grid justify-items-center gap-2 rounded-xl border border-white/15 p-2 text-xs font-bold hover:border-[#e9a473] aria-pressed:border-[#e9a473] aria-pressed:bg-[#e9a473]/15">
+                    <span aria-hidden="true" className="grid h-12 w-full max-w-16 place-items-center border border-[#e9a473]/70 bg-white/5" style={{borderRadius:r}}><span className="h-3 w-3/4 bg-[#e9a473]" style={{borderRadius:br}}/></span>{t(ar,en)}
                   </button>
                 ))}
               </div>
             </fieldset>
+            <button type="button" onClick={()=>{setName("");setBusinessId("restaurant");setThemeId("ember");setUseCustomAccent(false);setLayoutId("modern");setCorners("rounded");setViewport("desktop");}} className="mt-5 text-xs font-bold text-[#f0ae7d] underline underline-offset-4">{t("استعادة الإعدادات الافتراضية","Reset design")}</button>
 
             <button type="button" onClick={discussDesign} className="mt-9 flex w-full items-center justify-center gap-3 rounded-full bg-[#f0a46e] px-5 py-4 text-sm font-black text-[#281911] transition hover:bg-[#ffc39a]">
               {t("ناقش هذا التصميم عبر واتساب", "Discuss this design on WhatsApp")}
@@ -200,7 +200,7 @@ export default function BrandStudioPreview({ arabic }: Props) {
             </p>
           </div>
 
-          <div className="min-w-0 overflow-hidden rounded-[30px] border border-white/15 bg-[#29211d] p-3 shadow-[0_30px_90px_rgba(0,0,0,.25)] sm:p-6">
+          <div className="min-w-0 overflow-hidden rounded-[30px] border border-white/15 bg-[#29211d] p-3 lg:sticky lg:top-24 shadow-[0_30px_90px_rgba(0,0,0,.25)] sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4 px-2">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#f2a66f]"/><span className="text-[11px] font-black tracking-widest text-white/75">{t("معاينة حيّة", "LIVE PREVIEW")}</span>
@@ -220,26 +220,25 @@ export default function BrandStudioPreview({ arabic }: Props) {
                   <div className="min-w-0 truncate text-sm font-black">{displayName}</div>
                   <span className="shrink-0 text-[10px] font-bold" style={{color: theme.accent}}>MENU • {t("اطلب الآن", "ORDER")}</span>
                 </div>
-                <div className={layoutId === "minimal" ? "relative min-h-[195px] bg-cover bg-center px-5 py-9 sm:px-8" : layoutId === "editorial" ? "relative min-h-[310px] bg-cover bg-center px-5 py-16 sm:px-8" : "relative min-h-[240px] bg-cover bg-center px-5 py-12 sm:px-8"} style={{backgroundImage:"linear-gradient(90deg,rgba(13,10,8,.86),rgba(13,10,8,.26)),url(" + business.image + ")"}}>
-                  <div className={layoutId === "editorial" ? "relative mx-auto max-w-sm text-center" : layoutId === "minimal" ? "relative max-w-sm" : "relative max-w-sm"}>
-                    <p className="text-[10px] font-black tracking-[.24em] text-[#ffdebb]">YOUR STORY / YOUR BRAND</p>
-                    <h3 className={layoutId === "minimal" ? "mt-4 text-2xl font-black leading-tight text-white sm:text-3xl" : layoutId === "editorial" ? "mt-4 text-4xl font-black leading-tight text-white sm:text-5xl" : "mt-4 text-3xl font-black leading-tight text-white sm:text-4xl"}>{t(business.headingAr, business.headingEn)}</h3>
-                    <p className="mt-3 text-xs leading-6 text-white/80">{t(business.subtitleAr, business.subtitleEn)}</p>
-                    <span className="mt-6 inline-block px-5 py-2.5 text-xs font-black" style={{background:theme.accent,color:theme.actionText,borderRadius:radius}}>
-                      {t("اكتشف القائمة", "Explore menu")}
-                    </span>
-                  </div>
+                <div data-preview-layout={layoutId} className={layoutId==="modern"?"@container p-4 sm:p-6":layoutId==="minimal"?"px-5 pt-8 pb-3":"p-3"}>
+                  {layoutId==="modern"?(
+                    <div className={wide?"grid items-center gap-5 @min-[480px]:grid-cols-2":"grid gap-4"}>
+                      <div className="py-5"><p className="text-[10px] font-black tracking-widest" style={{color:theme.muted}}>01 / SIGNATURE</p><h3 className="mt-3 text-3xl font-black leading-tight">{t(business.headingAr,business.headingEn)}</h3><p className="mt-3 text-xs leading-6" style={{color:theme.muted}}>{t(business.subtitleAr,business.subtitleEn)}</p><span className="mt-5 inline-flex px-5 py-3 text-xs font-black" style={{background:theme.accent,color:theme.actionText,borderRadius:buttonRadius}}>{t("اكتشف القائمة","Explore menu")} ↗</span></div>
+                      <div role="img" aria-label={t(business.ar,business.en)} className="min-h-48 bg-cover bg-center" style={{backgroundImage:"url("+business.image+")",borderRadius:radius}}/>
+                    </div>
+                  ):layoutId==="minimal"?(
+                    <div className="mx-auto max-w-sm text-center"><p className="text-[10px] font-black tracking-widest" style={{color:theme.muted}}>EST. / YOUR BRAND</p><h3 className="mt-3 text-3xl font-black leading-tight">{t(business.headingAr,business.headingEn)}</h3><p className="mt-3 text-xs leading-6" style={{color:theme.muted}}>{t(business.subtitleAr,business.subtitleEn)}</p><span className="mt-4 inline-block border px-6 py-2.5 text-xs font-black" style={{borderColor:theme.text,color:theme.text,borderRadius:buttonRadius}}>{t("عرض القائمة","View menu")} ↓</span><div role="img" aria-label={t(business.ar,business.en)} className="mt-5 h-24 bg-cover bg-center" style={{backgroundImage:"url("+business.image+")",borderRadius:radius}}/></div>
+                  ):(
+                    <div className="relative flex min-h-[310px] flex-col justify-end overflow-hidden bg-cover bg-center p-6 text-white" style={{borderRadius:radius,backgroundImage:"linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.08)),url("+business.image+")"}}><p className="text-[10px] font-black tracking-widest text-white/75">THE FOOD JOURNAL / 01</p><h3 className="mt-3 text-4xl font-black leading-tight" style={{fontFamily:"Georgia, serif"}}>{t(business.headingAr,business.headingEn)}</h3><p className="mt-3 text-xs leading-6 text-white/85">{t(business.subtitleAr,business.subtitleEn)}</p><span className="mt-4 self-start px-5 py-3 text-xs font-black" style={{background:theme.accent,color:theme.actionText,borderRadius:buttonRadius}}>{t("تصفّح القائمة","Discover menu")} ↗</span></div>
+                  )}
                 </div>
-                <div className="p-5 sm:p-7" style={{background: theme.background}}>
-                  <div className="mb-5 flex items-center justify-between gap-3">
-                    <h4 className="text-lg font-black">{t("قائمتنا", "Explore the menu")}</h4>
-                    <span className="text-[10px] font-black" style={{color:theme.accent}}>01 / 03</span>
-                  </div>
-                  <div className={viewport === "phone" ? "grid gap-3" : "grid grid-cols-1 gap-3 md:grid-cols-3"}>
-                    {business.dishes.map((dish) => (
-                      <div key={dish.en} className="flex items-center gap-3 p-3" style={{background:theme.panel,borderRadius:radius}}>
-                        <span aria-hidden="true" className="text-3xl">{dish.emoji}</span>
-                        <span className="text-xs font-bold">{t(dish.ar,dish.en)}</span>
+                <div className="@container p-4 sm:p-6" style={{background:theme.background}}>
+                  <div className="mb-4 flex items-center justify-between gap-3"><h4 className="text-lg font-black">{t("قائمتنا","Explore the menu")}</h4><span className="text-[10px] font-black" style={{color:theme.muted}}>01 / 03</span></div>
+                  <div className={layoutId==="minimal"?"grid gap-0":layoutId==="modern"?(wide?"grid grid-cols-1 gap-2 @min-[380px]:grid-cols-3":"grid grid-cols-2 gap-2"):(wide?"grid grid-cols-1 gap-2 @min-[380px]:grid-cols-2":"grid grid-cols-2 gap-2")}>
+                    {business.dishes.map((dish,i)=>(
+                      <div key={dish.en} className={layoutId==="minimal"?"flex items-center gap-3 border-b py-3":layoutId==="editorial"?"flex min-h-24 flex-col justify-end gap-2 p-3 "+(i===0?"col-span-full min-h-40":""):"flex min-h-28 flex-col items-center justify-center gap-2 p-3"} style={{background:layoutId==="minimal"?"transparent":theme.panel,borderColor:theme.muted+"40",borderRadius:layoutId==="minimal"?"0":radius}}>
+                        {layoutId==="editorial"&&i===0?<div className="h-20 bg-cover bg-center" style={{backgroundImage:"url("+business.image+")",borderRadius:radius}}/>:<span aria-hidden="true" className={layoutId==="minimal"?"text-2xl":"text-3xl"}>{dish.emoji}</span>}
+                        <span className="flex-1 text-xs font-bold">{t(dish.ar,dish.en)}</span><span aria-hidden="true" className="grid h-7 w-9 shrink-0 place-items-center text-sm font-black" style={{background:theme.accent,color:theme.actionText,borderRadius:buttonRadius}}>+</span>
                       </div>
                     ))}
                   </div>
