@@ -63,8 +63,8 @@ async function testDesktop() {
       }, radius, { timeout: 5000 });
       assert.equal(await preview.evaluate(el=>getComputedStyle(el.firstElementChild).borderTopLeftRadius),radius,"Hero must apply the chosen corners");
     }
-    assert.ok(await page.locator('a[href="/restaurants/login"]').filter({visible:true}).count(), "Login must be discoverable");
-    assert.ok(await page.locator('a[href="/restaurants/register"]').filter({visible:true}).count(), "Registration must be discoverable");
+    assert.ok(await page.locator('a[href="/admin/login"]').filter({visible:true}).count(), "Owner login must be discoverable");
+    assert.equal(await page.locator('a[href="/restaurants/register"]').count(),0,"Public signup must not be advertised");
     assert.equal(await page.locator("#preview-accent-color").getAttribute("type"), "color");
     await page.getByRole("button", { name: "هاتف", exact: true }).click();
     assert.equal(await page.locator("#brand-studio").getByText("مطعم الاختبار").count(), 1);
@@ -116,13 +116,16 @@ async function testDesktop() {
 
     const portalStatus = await (await page.request.get(baseUrl + "/api/portal/session")).json();
     assert.equal(portalStatus.configured, false, "CI without Supabase settings must not accept accounts");
-    for (const path of ["/restaurants/login", "/restaurants/register"]) {
+    for (const path of ["/admin/login", "/restaurants/login"]) {
       const portalResponse = await page.goto(baseUrl + path, { waitUntil: "domcontentloaded" });
       assert.equal(portalResponse?.status(), 200);
       await page.getByText(/بوابة الحسابات غير مفعّلة/).waitFor();
       assert.equal(await page.locator('input[type="password"]').count(), 0, "Unconfigured portal must not ask for passwords");
     }
-    const privatePortal = await page.goto(baseUrl + "/restaurants/portal", { waitUntil: "domcontentloaded" });
+    await page.goto(baseUrl + "/restaurants/register");
+    await page.getByRole("link",{name:"اطلب موقعك الآن"}).waitFor();
+    assert.equal(await page.locator('input[type="password"]').count(),0);
+    const privatePortal = await page.goto(baseUrl + "/admin", { waitUntil: "domcontentloaded" });
     assert.equal(privatePortal?.status(), 200);
     await page.getByRole("heading", { name: /بوابة المطاعم بانتظار ربط Supabase/ }).waitFor();
     const privateApi = await page.request.get(baseUrl + "/api/portal/restaurants");
@@ -174,7 +177,7 @@ async function testMobile() {
       assert.ok(box && box.width<=390,"Mobile preview must fit the screen");
     }
     await page.getByRole("button", { name: "فتح القائمة" }).click();
-    await page.getByRole("navigation", { name: "قائمة الهاتف" }).getByRole("link", { name: "إنشاء حساب مطعم" }).waitFor();
+    await page.getByRole("link", {name:"الإدارة",exact:true}).waitFor();
     await page.getByRole("button", { name: "فتح القائمة" }).click();
     await page.locator("#brand-studio").screenshot({ path: "screenshots/mobile-brand-studio.png", animations: "disabled" });
 

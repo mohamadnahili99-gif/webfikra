@@ -71,8 +71,7 @@ export default function Home() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <a href="/restaurants/login" className="whitespace-nowrap rounded-full border border-[#ef9754]/70 px-2 py-2.5 text-[11px] font-black text-[#ffc499] transition hover:bg-[#ef9754]/15 sm:px-4 sm:text-xs">{t("دخول المطاعم", "Restaurant login")}</a>
-            <a href="/restaurants/register" className="hidden whitespace-nowrap rounded-full border border-white/20 px-3 py-2.5 text-xs font-bold text-white hover:border-[#ef9754] sm:inline-flex">{t("إنشاء حساب", "Create account")}</a>
+            <a href="/admin/login" className="whitespace-nowrap rounded-full border border-white/20 px-3 py-2 text-[11px] font-bold text-[#ffc499]">{t("الإدارة","Admin")}</a>
             <button type="button" onClick={toggleLanguage} aria-label={t("Switch to English", "تغيير اللغة إلى العربية")} className="rounded-full border border-white/20 px-3.5 py-2.5 text-xs font-black text-[#f6b681] transition hover:border-[#ef9754] hover:bg-white/5">{arabic ? "EN" : "عربي"}</button>
             <a href="#contact" className="hidden rounded-full bg-[#ef9754] px-5 py-3 text-xs font-black text-[#21150c] shadow-[0_8px_35px_rgba(233,130,57,.18)] transition hover:-translate-y-0.5 hover:bg-[#ffb47c] sm:inline-flex">
               {t("اطلب موقعك", "Start a Project")} <span className="ms-2">↗</span>
@@ -85,8 +84,6 @@ export default function Home() {
         {menuOpen && (
           <nav id="mobile-navigation" aria-label={t("قائمة الهاتف", "Mobile navigation")} className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-white/15 bg-[#171310] px-6 pb-6 pt-3 shadow-2xl 2xl:hidden">
             {nav.map((item) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="rounded-xl px-4 py-3 text-sm font-bold text-white/80 hover:bg-white/5">{t(item.ar, item.en)}</a>)}
-            <a href="/restaurants/login" onClick={() => setMenuOpen(false)} className="rounded-xl border border-[#ef9754]/50 px-4 py-3 text-sm font-black text-[#ffc499]">{t("تسجيل دخول المطاعم", "Restaurant login")}</a>
-            <a href="/restaurants/register" onClick={() => setMenuOpen(false)} className="rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-white">{t("إنشاء حساب مطعم", "Create a restaurant account")}</a>
             <a href="#contact" onClick={() => setMenuOpen(false)} className="mt-2 rounded-full bg-[#ef9754] px-5 py-3 text-center text-sm font-black text-[#21150c]">{t("ابدأ مشروعك", "Start your project")}</a>
           </nav>
         )}
@@ -119,7 +116,6 @@ export default function Home() {
                 <span aria-hidden="true">◉</span> {t("جرّب التجربة", "Try the experience")}
               </a>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-4 text-sm font-bold text-[#ffc499]"><a href="/restaurants/login" className="underline underline-offset-4">{t("تسجيل الدخول", "Sign in")}</a><a href="/restaurants/register" className="underline underline-offset-4">{t("إنشاء حساب مطعم", "Create a restaurant account")}</a></div>
             <div className="mt-12 flex max-w-[580px] flex-wrap gap-x-7 gap-y-4 border-t border-white/10 pt-7 text-xs font-bold text-[#bfae9e]">
               <span><span className="me-2 text-[#f0a065]">✦</span>{t("تصميم يعكس هويتك", "Made for your brand")}</span>
               <span><span className="me-2 text-[#f0a065]">✦</span>{t("للجوال والكمبيوتر", "Mobile first")}</span>

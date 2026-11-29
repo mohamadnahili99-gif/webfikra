@@ -24,7 +24,7 @@ export default function PortalAuth({ mode }: { mode: Mode }) {
       .then((data: Session) => {
         if (cancelled) return;
         setSession(data);
-        if (data.authenticated) router.replace("/restaurants/portal");
+        if (data.authenticated) router.replace("/admin");
       })
       .catch(() => { if (!cancelled) setError("تعذّر التحقق من حالة الخدمة"); });
     return () => { cancelled = true; };
@@ -45,7 +45,7 @@ export default function PortalAuth({ mode }: { mode: Mode }) {
       if (mode === "signup" && !data.confirmed) {
         setNotice(data.message || "تحقق من بريدك الإلكتروني لتأكيد الحساب");
       } else {
-        router.push("/restaurants/portal");
+        router.push("/admin");
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "حدث خطأ غير متوقع");
@@ -62,9 +62,9 @@ export default function PortalAuth({ mode }: { mode: Mode }) {
           <Link href="/" className="text-sm font-bold text-[#e5b38c]">الرئيسية ↗</Link>
         </div>
         <div className="mx-auto mt-16 max-w-md rounded-[30px] border border-[#664732]/60 bg-[#261c16] p-7 shadow-2xl sm:p-10">
-          <p className="mb-4 text-xs font-bold tracking-widest text-[#efad7d]">WEBFIKRA / RESTAURANT PORTAL</p>
-          <h1 className="text-3xl font-black">{mode === "login" ? "دخول إدارة المطاعم" : "إنشاء حساب مطعم"}</h1>
-          <p className="mt-4 text-sm leading-8 text-white/55">{mode === "login" ? "أدخل بيانات حسابك للوصول إلى مطاعمك وقوائمك." : "أنشئ حساباً لإدارة منيو مطعمك. قد يلزم تأكيد البريد الإلكتروني."}</p>
+          <p className="mb-4 text-xs font-bold tracking-widest text-[#efad7d]">WEBFIKRA / OWNER ACCESS</p>
+          <h1 className="text-3xl font-black">{mode === "login" ? "دخول الإدارة الخاصة" : "إنشاء حساب مطعم"}</h1>
+          <p className="mt-4 text-sm leading-8 text-white/55">{mode === "login" ? "هذه اللوحة مخصصة لمالك WEBFIKRA لإدارة مواقع العملاء." : "أنشئ حساباً لإدارة منيو مطعمك. قد يلزم تأكيد البريد الإلكتروني."}</p>
           {!session && !error && <p className="mt-8 text-sm text-[#e7b489]">جار التحقق من إعدادات الخدمة…</p>}
           {unavailable && <div className="mt-8 rounded-2xl border border-[#bd835b]/30 bg-[#4c3021]/35 p-5 text-sm leading-8 text-[#ffcba6]">
             {session?.configured
@@ -86,10 +86,6 @@ export default function PortalAuth({ mode }: { mode: Mode }) {
           )}
           {error && <p role="alert" className="mt-5 rounded-xl border border-red-400/40 bg-red-950/30 p-3 text-sm text-red-200">{error}</p>}
           {notice && <p role="status" className="mt-5 rounded-xl border border-[#78b98f]/40 bg-green-950/30 p-3 text-sm text-green-200">{notice}</p>}
-          <p className="mt-7 text-center text-sm text-white/55">
-            {mode === "login" ? "ليس لديك حساب؟ " : "لديك حساب؟ "}
-            <Link className="font-bold text-[#f4b68b] underline underline-offset-4" href={mode === "login" ? "/restaurants/register" : "/restaurants/login"}>{mode === "login" ? "إنشاء حساب" : "تسجيل الدخول"}</Link>
-          </p>
           <Link href="/#contact" className="mt-5 block text-center text-sm font-bold text-[#f4b68b]">اطلب موقعاً من WEBFIKRA ↗</Link>
         </div>
       </div>

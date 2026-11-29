@@ -56,6 +56,11 @@ type SupabaseAuth = {
   error?: string;
   msg?: string;
 };
+// Only the verified, explicitly configured owner may manage client websites.
+export function isPlatformOwner(id: unknown): boolean {
+  return uuid(id) && uuid(process.env.WEBFIKRA_OWNER_ID) && id === process.env.WEBFIKRA_OWNER_ID;
+}
+export function ownerConfigured() { return enabled() && uuid(process.env.WEBFIKRA_OWNER_ID); }
 const ACCESS = "wf_portal_access";
 const REFRESH = "wf_portal_refresh";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -130,7 +135,7 @@ export async function getPortalIdentity(): Promise<
   | { ok: true; token: string; user: { id: string; email: string } }
   | { ok: false; status: 401 | 503 }
 > {
-  if (!enabled()) return { ok: false, status: 503 };
+  if (!ownerConfigured()) return { ok: false, status: 503 };
   const jar = await cookies();
   const access = jar.get(ACCESS)?.value;
   const refresh = jar.get(REFRESH)?.value;
@@ -138,7 +143,7 @@ export async function getPortalIdentity(): Promise<
   if (access) {
     const result = await supabase("/auth/v1/user", { method: "GET" }, access);
     const user = await readJson<{ id?: string; email?: string }>(result);
-    if (result.ok && user?.id && uuid(user.id)) {
+    if (result.ok && user?.id && isPlatformOwner(user.id)) {
       return { ok: true, token: access, user: { id: user.id, email: user.email || "" } };
     }
   }
@@ -150,11 +155,12 @@ export async function getPortalIdentity(): Promise<
     });
     const auth = await readJson<SupabaseAuth>(result);
     if (result.ok && auth?.access_token && auth.refresh_token) {
-      await saveTokens(auth);
       const u = await supabase("/auth/v1/user", { method: "GET" }, auth.access_token);
       const user = await readJson<{ id?: string; email?: string }>(u);
-      if (u.ok && user?.id && uuid(user.id))
+      if (u.ok && user?.id && isPlatformOwner(user.id)) {
+        await saveTokens(auth);
         return { ok: true, token: auth.access_token, user: { id: user.id, email: user.email || "" } };
+      }
     }
     await clearTokens();
   }

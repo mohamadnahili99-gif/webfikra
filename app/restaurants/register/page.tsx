@@ -1,11 +1,2 @@
-import type { Metadata } from "next";
-import PortalAuth from "../../components/PortalAuth";
-
-export const metadata: Metadata = {
-  title: "إنشاء حساب مطعم",
-  robots: { index: false, follow: false },
-};
-
-export default function RegisterPage() {
-  return <PortalAuth mode="signup" />;
-}
+import Link from "next/link";
+export default function RegisterPage(){return <main dir="rtl" className="min-h-screen bg-[#171310] px-6 py-20 text-white"><section className="mx-auto max-w-lg rounded-3xl border border-white/15 p-8"><h1 className="text-3xl font-black">اطلب موقعك الخاص</h1><p className="mt-5 leading-8 text-white/70">يتولى فريق WEBFIKRA إنشاء موقعك وتحديثه. لا تحتاج إلى حساب لتقديم طلبك.</p><Link href="/order" className="mt-8 inline-block rounded-full bg-[#ef9754] px-6 py-3 font-bold text-[#171310]">اطلب موقعك الآن</Link></section></main>}

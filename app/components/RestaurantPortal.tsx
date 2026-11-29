@@ -196,11 +196,11 @@ export default function RestaurantPortal() {
 
   async function logout() {
     setBusy(true);
-    try { await send("/api/portal/session", "POST", { mode: "logout" }); router.push("/restaurants/login"); }
+    try { await send("/api/portal/session", "POST", { mode: "logout" }); router.push("/admin/login"); }
     catch (e) { setError(errorMessage(e)); setBusy(false); }
   }
 
-  if (session === null) return <Shell><p className="rounded-2xl bg-white/10 p-6">جار تحميل بوابة المطاعم…</p></Shell>;
+  if (session === null) return <Shell><p className="rounded-2xl bg-white/10 p-6">جار تحميل لوحة الإدارة…</p></Shell>;
   if (!session.configured) return <Shell>
     <div className="max-w-2xl rounded-3xl border border-[#dca36e]/25 bg-[#35261d] p-9">
       <h1 className="text-3xl font-black">بوابة المطاعم بانتظار ربط Supabase</h1>
@@ -209,9 +209,9 @@ export default function RestaurantPortal() {
     </div>
   </Shell>;
   if (!session.authenticated) return <Shell><div className="max-w-lg rounded-3xl border border-white/10 bg-white/5 p-8">
-    <h1 className="text-3xl font-black">سجّل الدخول لإدارة مطعمك</h1>
+    <h1 className="text-3xl font-black">سجّل الدخول إلى الإدارة الخاصة</h1>
     <p className="mt-4 leading-8 text-white/60">الأقسام والأسعار والصور محفوظة في حسابك وتظهر هنا فقط بعد تسجيل الدخول.</p>
-    <Link href="/restaurants/login" className="mt-7 inline-flex rounded-full bg-[#f0a66e] px-6 py-4 font-black text-[#24160f]">تسجيل الدخول ↗</Link>
+    <Link href="/admin/login" className="mt-7 inline-flex rounded-full bg-[#f0a66e] px-6 py-4 font-black text-[#24160f]">تسجيل الدخول ↗</Link>
   </div></Shell>;
 
   const filteredItems = items.filter(i => {
@@ -246,7 +246,7 @@ export default function RestaurantPortal() {
       </header>
       <div className="mx-auto max-w-7xl px-5 pb-28 pt-9">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-black tracking-widest text-[#b16b40]">RESTAURANT WORKSPACE</p><h1 className="mt-3 text-3xl font-black sm:text-4xl">إدارة مطاعمك</h1><p className="mt-3 text-sm text-[#766658]">أضف الأقسام والأصناف، ثم انشر منيو مطعمك عندما يصبح جاهزاً.</p></div>
+          <div><p className="text-xs font-black tracking-widest text-[#b16b40]">WEBFIKRA / OWNER WORKSPACE</p><h1 className="mt-3 text-3xl font-black sm:text-4xl">إدارة مواقع العملاء</h1><p className="mt-3 text-sm text-[#766658]">أنشئ مواقع العملاء وأدر قوائمهم وتصاميمهم وانشرها عند اكتمالها.</p></div>
           <button type="button" onClick={newRestaurant} disabled={busy} className="rounded-full bg-[#ad6638] px-6 py-3 text-sm font-black text-white">+ مطعم جديد</button>
         </div>
         <div className="mt-8 grid gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">

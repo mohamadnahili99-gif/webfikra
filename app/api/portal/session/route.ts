@@ -1,82 +1,27 @@
-import {
-  clearTokens,
-  enabled,
-  failure,
-  getPortalIdentity,
-  readJson,
-  sameOrigin,
-  saveTokens,
-  success,
-  supabase,
-} from "@/lib/platform";
+import { clearTokens, ownerConfigured, isPlatformOwner, failure, getPortalIdentity, readJson, sameOrigin, saveTokens, success, supabase } from "@/lib/platform";
 
-type AuthAnswer = {
-  access_token?: string;
-  refresh_token?: string;
-  expires_in?: number;
-  user?: { id?: string; email?: string };
-  error?: string;
-  msg?: string;
-};
-
+type AuthAnswer = {access_token?:string;refresh_token?:string;expires_in?:number;user?:{id?:string;email?:string}};
 export async function GET() {
-  if (!enabled()) return success({ configured: false, authenticated: false, signupsAllowed: false });
+  if (!ownerConfigured()) return success({configured:false,authenticated:false,signupsAllowed:false});
   const identity = await getPortalIdentity();
-  if (!identity.ok) return success({ configured: true, authenticated: false, signupsAllowed: process.env.WEBFIKRA_ALLOW_SIGNUPS === "true" });
-  return success({ configured: true, authenticated: true, user: identity.user, signupsAllowed: process.env.WEBFIKRA_ALLOW_SIGNUPS === "true" });
+  return success({configured:true,authenticated:identity.ok,signupsAllowed:false,...(identity.ok?{user:identity.user}:{})});
 }
-
-export async function POST(request: Request) {
-  if (!sameOrigin(request)) return failure("الطلب غير موثوق", 403);
-  if (!enabled()) return failure("خدمة الحسابات غير متاحة حتى ربط قاعدة البيانات", 503);
-  let body: { mode?: string; email?: string; password?: string } = {};
-  try { body = await request.json(); } catch { return failure("طلب غير صالح"); }
-
-  if (body.mode === "logout") {
-    await clearTokens();
-    return success({ ok: true });
-  }
-
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const password = typeof body.password === "string" ? body.password : "";
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return failure("تحقق من البريد الإلكتروني");
-  if (password.length < 8 || password.length > 128)
-    return failure("كلمة المرور يجب أن تحتوي 8 أحرف على الأقل");
-
-  if (body.mode === "signup") {
-    if (process.env.WEBFIKRA_ALLOW_SIGNUPS !== "true")
-      return failure("إنشاء الحسابات العامة غير مفعّل حالياً", 403);
-    try {
-      const result = await supabase("/auth/v1/signup", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
-      const auth = await readJson<AuthAnswer>(result);
-      if (!result.ok)
-        return failure("تعذّر إنشاء الحساب. تحقق من بياناتك أو جرّب لاحقاً", result.status === 429 ? 429 : 400);
-      if (auth?.access_token && auth.refresh_token) {
-        await saveTokens(auth);
-        return success({ ok: true, confirmed: true });
-      }
-      return success({ ok: true, confirmed: false, message: "تحقق من بريدك الإلكتروني، ثم سجّل الدخول." });
-    } catch {
-      return failure("تعذّر الاتصال بخدمة الحسابات", 503);
-    }
-  }
-
-  if (body.mode !== "login") return failure("عملية غير معروفة");
+export async function POST(request:Request) {
+  if (!sameOrigin(request)) return failure("الطلب غير موثوق",403);
+  if (!ownerConfigured()) return failure("لوحة الإدارة غير مهيأة",503);
+  let body:{mode?:string;email?:string;password?:string};
+  try { body=await request.json(); } catch { return failure("طلب غير صالح"); }
+  if (!body || typeof body!=="object") return failure("طلب غير صالح");
+  if (body.mode==="logout") { await clearTokens(); return success({ok:true}); }
+  if (body.mode!=="login") return failure("التسجيل العام غير متاح",403);
+  const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
+  const password=typeof body.password==="string"?body.password:"";
+  if (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length<8 || password.length>128) return failure("تحقق من بيانات الدخول");
   try {
-    const result = await supabase("/auth/v1/token?grant_type=password", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    });
-    const auth = await readJson<AuthAnswer>(result);
-    if (!result.ok || !auth?.access_token || !auth.refresh_token)
-      return failure("البريد أو كلمة المرور غير صحيحة، أو الحساب غير مؤكد", result.status === 429 ? 429 : 401);
+    const result=await supabase("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+    const auth=await readJson<AuthAnswer>(result);
+    if (!result.ok || !auth?.access_token || !auth.refresh_token || !isPlatformOwner(auth.user?.id)) return failure("بيانات الدخول غير صحيحة أو الحساب غير مخول",result.status===429?429:401);
     await saveTokens(auth);
-    return success({ ok: true });
-  } catch {
-    return failure("تعذّر الاتصال بخدمة الحسابات", 503);
-  }
+    return success({ok:true});
+  } catch { return failure("تعذّر الاتصال بخدمة الحسابات",503); }
 }
