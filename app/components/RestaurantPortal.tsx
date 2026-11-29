@@ -220,10 +220,18 @@ export default function RestaurantPortal() {
       && (!itemCategoryFilter || i.category_id === itemCategoryFilter)
       && (itemVisibility === "all" || i.visible === (itemVisibility === "visible"));
   });
-  const publicLink = selectedId ? "/r/" + restaurant.slug : "";
+  const savedRestaurant = restaurants.find(r=>r.id===selectedId);
+  const hasUnsavedChanges = savedRestaurant ? JSON.stringify(toDraft(savedRestaurant)) !== JSON.stringify(restaurant) : false;
+  const publicLink = savedRestaurant?.published ? "/r/" + savedRestaurant.slug : "";
   const qrUrl = typeof window !== "undefined" && publicLink
     ? "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" + encodeURIComponent(window.location.origin + publicLink)
     : "";
+
+  async function copyPublicLink() {
+    if (!publicLink) return;
+    try { await navigator.clipboard.writeText(window.location.origin + publicLink); setError(""); setNotice("تم نسخ رابط المنيو."); }
+    catch { setNotice(""); setError("تعذّر النسخ تلقائياً. افتح المنيو وانسخ الرابط من المتصفح."); }
+  }
 
   return (
     <main dir="rtl" lang="ar" className="min-h-screen bg-[#f4ede4] text-[#2b2018]">
@@ -321,17 +329,18 @@ export default function RestaurantPortal() {
                 </label>
                 <label className="flex items-center gap-3 rounded-xl border border-[#ddcbb9] bg-[#f7eee5] p-4 text-sm font-bold sm:col-span-2">
                   <input type="checkbox" checked={restaurant.published} onChange={e=>editRestaurant("published",e.target.checked)} className="h-5 w-5 accent-[#ad6638]"/>
-                  نشر المنيو للزبائن (أزل التحديد لإخفائه)
+                  نشر المنيو للزبائن بعد حفظ البيانات (أزل التحديد ثم احفظ لإخفائه)
                 </label>
                 <button type="submit" disabled={busy} className="rounded-full bg-[#ab673b] px-7 py-4 font-black text-white disabled:opacity-50 sm:col-span-2">{busy?"جار الحفظ…":"حفظ بيانات المطعم"}</button>
               </form>
               <p className="mt-4 text-xs leading-6 text-[#897467]">للصور: يمكنك رفعها من جهازك بعد حفظ المطعم، أو لصق رابط HTTPS. يلزم تشغيل ترحيل تخزين Supabase لعمل الرفع.</p>
               {selectedId && <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-[#e3d5c7] bg-white p-5">
-                <div><p className="text-sm font-black">رابط المنيو</p><p dir="ltr" className="mt-2 break-all text-xs text-[#947360]">/r/{restaurant.slug}</p><p className="mt-2 text-xs text-[#9a8475]">{restaurant.published ? "متاح للزبائن" : "غير منشور حالياً"}</p></div>
-                {restaurant.published && <Link href={publicLink} target="_blank" className="rounded-full bg-[#2c211a] px-5 py-3 text-xs font-bold text-white">فتح منيو المطعم ↗</Link>}
-                {restaurant.published && qrUrl && <a href={qrUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#bb8b65] px-5 py-3 text-xs font-bold text-[#93572e]">عرض QR للطباعة ↗</a>}
+                <div className="min-w-0"><p className="text-sm font-black">حالة المنيو المحفوظ</p><p dir="ltr" className="mt-2 break-all text-xs text-[#947360]">/r/{savedRestaurant?.slug}</p><p className="mt-2 text-xs font-bold text-[#796452]">{savedRestaurant?.published ? "منشور للزبائن" : "مسودة غير منشورة"}</p>{hasUnsavedChanges && <p role="status" className="mt-2 text-xs font-bold text-amber-800">هناك تعديلات غير محفوظة؛ الزبائن يرون النسخة المحفوظة فقط.</p>}</div>
+                {publicLink && <Link href={publicLink} target="_blank" className="rounded-full bg-[#2c211a] px-5 py-3 text-xs font-bold text-white">فتح منيو المطعم ↗</Link>}
+                {publicLink && <button type="button" onClick={copyPublicLink} className="rounded-full border border-[#bb8b65] px-5 py-3 text-xs font-bold text-[#93572e]">نسخ رابط المنيو</button>}
+                {publicLink && qrUrl && <a href={qrUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#bb8b65] px-5 py-3 text-xs font-bold text-[#93572e]">عرض QR للطباعة ↗</a>}
               </div>}
-              {selectedId && restaurant.published && <p className="mt-3 text-xs text-[#987d6b]">صورة QR تُفتح عبر خدمة خارجية ترسل لها رابط المنيو العام فقط.</p>}
+              {publicLink && <p className="mt-3 text-xs text-[#987d6b]">صورة QR تُفتح عبر خدمة خارجية ترسل لها رابط المنيو العام فقط.</p>}
             </section>}
 
             {tab === "categories" && <section className="rounded-3xl border border-[#e1d2c5] bg-[#fffaf5] p-6 sm:p-9">
