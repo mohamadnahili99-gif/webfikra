@@ -42,9 +42,25 @@ async function testDesktop() {
     await page.getByRole("button", { name: "زيتي وذهبي" }).click();
     await page.getByRole("button", { name: "كحلي ونحاسي" }).click();
     assert.equal(await page.getByRole("button", { name: "كحلي ونحاسي" }).getAttribute("aria-pressed"), "true");
-    await page.getByRole("button", { name: "تحريري", exact: true }).click();
-    await page.getByRole("button", { name: "مستقيم", exact: true }).click();
-    assert.equal(await page.getByRole("button", { name: "مستقيم", exact: true }).getAttribute("aria-pressed"), "true");
+    const studio = page.locator("#brand-studio");
+    const preview = studio.locator("[data-preview-layout]");
+    const layoutSignatures = new Set();
+    for (const [label, id] of [["عصري","modern"],["بسيط","minimal"],["تحريري","editorial"]]) {
+      const option = studio.getByRole("button", { name: new RegExp("^" + label) });
+      await option.click();
+      assert.equal(await option.getAttribute("aria-pressed"), "true");
+      assert.equal(await preview.getAttribute("data-preview-layout"), id);
+      layoutSignatures.add(await preview.evaluate(el=>el.innerHTML));
+    }
+    assert.equal(layoutSignatures.size, 3, "Each layout must render distinct markup");
+    for (const [name, radius] of [["دائري","32px"],["ناعم","12px"],["مستقيم","0px"]]) {
+      const option=studio.getByRole("button", { name, exact:true });
+      await option.click();
+      assert.equal(await option.getAttribute("aria-pressed"), "true");
+      assert.equal(await preview.evaluate(el=>getComputedStyle(el.firstElementChild).borderTopLeftRadius),radius,"Hero must apply the chosen corners");
+    }
+    assert.ok(await page.locator('a[href="/restaurants/login"]').filter({visible:true}).count(), "Login must be discoverable");
+    assert.ok(await page.locator('a[href="/restaurants/register"]').filter({visible:true}).count(), "Registration must be discoverable");
     assert.equal(await page.locator("#preview-accent-color").getAttribute("type"), "color");
     await page.getByRole("button", { name: "هاتف", exact: true }).click();
     assert.equal(await page.locator("#brand-studio").getByText("مطعم الاختبار").count(), 1);
@@ -147,6 +163,15 @@ async function testMobile() {
     assert.equal(await page.getByRole("button", { name: "فتح القائمة" }).getAttribute("aria-expanded"), "false");
     await page.getByLabel("اسم النشاط", { exact: true }).fill("مخبز التجربة");
     await page.getByRole("button", { name: "مخبز", exact: true }).click();
+    for (const [label,id] of [["عصري","modern"],["بسيط","minimal"],["تحريري","editorial"]]) {
+      await page.locator("#brand-studio").getByRole("button",{name:new RegExp("^"+label)}).click();
+      assert.equal(await page.locator("[data-preview-layout]").getAttribute("data-preview-layout"),id);
+      const box=await page.locator("[data-preview-layout]").boundingBox();
+      assert.ok(box && box.width<=390,"Mobile preview must fit the screen");
+    }
+    await page.getByRole("button", { name: "فتح القائمة" }).click();
+    await page.getByRole("navigation", { name: "قائمة الهاتف" }).getByRole("link", { name: "إنشاء حساب مطعم" }).waitFor();
+    await page.getByRole("button", { name: "فتح القائمة" }).click();
     await page.locator("#brand-studio").screenshot({ path: "screenshots/mobile-brand-studio.png", animations: "disabled" });
 
     await page.locator("#experience article button").first().click();
