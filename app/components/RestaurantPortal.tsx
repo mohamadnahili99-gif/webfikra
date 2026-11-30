@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import ClientManagement from "./ClientManagement";
 import { useRouter } from "next/navigation";
 import type { Restaurant, MenuCategory, MenuItem } from "@/lib/platform";
 
 type Draft = Omit<Restaurant, "id" | "owner_id">;
-type Tab = "restaurant" | "categories" | "items";
+type Tab = "restaurant" | "categories" | "items" | "client";
 type Session = { configured: boolean; authenticated: boolean; user?: { email: string } };
 type CategoryDraft = { id: string; name: string; name_en: string; position: number; visible: boolean };
 type ItemDraft = { id: string; category_id: string; name: string; name_en: string; description: string; description_en: string; price: string; image_url: string; position: number; visible: boolean };
@@ -265,6 +266,7 @@ export default function RestaurantPortal() {
                 ["restaurant","بيانات المطعم"],
                 ["categories","الأقسام"],
                 ["items","الأصناف والأسعار"],
+                ["client","العميل والاشتراك والصيانة"],
               ] as const).map(([id,name])=>(
                 <button key={id} type="button" onClick={()=>{setTab(id);setError("");setNotice("");}} disabled={!selectedId && id!=="restaurant"}
                   className={tab===id?"rounded-full bg-[#2b2119] px-5 py-3 text-sm font-bold text-white":"rounded-full border border-[#dfd0c1] bg-white px-5 py-3 text-sm font-bold disabled:opacity-40"}>{name}</button>
@@ -273,6 +275,7 @@ export default function RestaurantPortal() {
             {error && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
             {notice && <p role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
 
+            {tab === "client" && selectedId && <ClientManagement key={selectedId} restaurantId={selectedId}/>}
             {tab === "restaurant" && <section className="rounded-3xl border border-[#e1d2c5] bg-[#fffaf5] p-6 sm:p-9">
               <h2 className="text-2xl font-black">{selectedId ? "تعديل بيانات المطعم" : "إنشاء مطعم جديد"}</h2>
               <form onSubmit={saveRestaurant} className="mt-7 grid gap-5 sm:grid-cols-2">
