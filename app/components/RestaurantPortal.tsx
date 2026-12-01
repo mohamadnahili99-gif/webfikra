@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { clientUrl } from "@/lib/client-domain";
 import ClientManagement from "./ClientManagement";
 import { useRouter } from "next/navigation";
 import type { Restaurant, MenuCategory, MenuItem } from "@/lib/platform";
@@ -223,14 +224,14 @@ export default function RestaurantPortal() {
   });
   const savedRestaurant = restaurants.find(r=>r.id===selectedId);
   const hasUnsavedChanges = savedRestaurant ? JSON.stringify(toDraft(savedRestaurant)) !== JSON.stringify(restaurant) : false;
-  const publicLink = savedRestaurant?.published ? "/r/" + savedRestaurant.slug : "";
-  const qrUrl = typeof window !== "undefined" && publicLink
-    ? "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" + encodeURIComponent(window.location.origin + publicLink)
+  const publicLink = savedRestaurant?.published ? clientUrl(savedRestaurant.slug) : "";
+  const qrUrl = publicLink
+    ? "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" + encodeURIComponent(publicLink)
     : "";
 
   async function copyPublicLink() {
     if (!publicLink) return;
-    try { await navigator.clipboard.writeText(window.location.origin + publicLink); setError(""); setNotice("تم نسخ رابط المنيو."); }
+    try { await navigator.clipboard.writeText(publicLink); setError(""); setNotice("تم نسخ رابط المنيو."); }
     catch { setNotice(""); setError("تعذّر النسخ تلقائياً. افتح المنيو وانسخ الرابط من المتصفح."); }
   }
 
@@ -281,7 +282,7 @@ export default function RestaurantPortal() {
               <form onSubmit={saveRestaurant} className="mt-7 grid gap-5 sm:grid-cols-2">
                 <Field labelText="اسم المطعم *" value={restaurant.name} setValue={v=>editRestaurant("name",v)} required maxLength={100}/>
                 <Field labelText="اسم المطعم بالإنجليزية (اختياري)" value={restaurant.name_en} setValue={v=>editRestaurant("name_en",v)} maxLength={100} ltr/>
-                <Field labelText="رابط المنيو (إنجليزي) *" value={restaurant.slug} setValue={v=>editRestaurant("slug",v.toLowerCase().replace(/[^a-z0-9-]/g,""))} required maxLength={40} placeholder="my-restaurant" ltr />
+                <Field labelText="اسم الدومين الفرعي (إنجليزي) *" value={restaurant.slug} setValue={v=>editRestaurant("slug",v.toLowerCase().replace(/[^a-z0-9-]/g,""))} required maxLength={40} placeholder="my-restaurant" ltr />
                 <Field labelText="رقم واتساب دولي *" value={restaurant.whatsapp} setValue={v=>editRestaurant("whatsapp",v.replace(/\D/g,""))} required maxLength={15} placeholder="96171524556" ltr />
                 <Field labelText="العنوان" value={restaurant.address} setValue={v=>editRestaurant("address",v)} maxLength={300} />
                 <Field labelText="ساعات العمل" value={restaurant.hours} setValue={v=>editRestaurant("hours",v)} maxLength={300} placeholder="10:00 صباحاً - 11:00 ليلاً"/>
@@ -338,7 +339,7 @@ export default function RestaurantPortal() {
               </form>
               <p className="mt-4 text-xs leading-6 text-[#897467]">للصور: يمكنك رفعها من جهازك بعد حفظ المطعم، أو لصق رابط HTTPS. يلزم تشغيل ترحيل تخزين Supabase لعمل الرفع.</p>
               {selectedId && <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-[#e3d5c7] bg-white p-5">
-                <div className="min-w-0"><p className="text-sm font-black">حالة المنيو المحفوظ</p><p dir="ltr" className="mt-2 break-all text-xs text-[#947360]">/r/{savedRestaurant?.slug}</p><p className="mt-2 text-xs font-bold text-[#796452]">{savedRestaurant?.published ? "منشور للزبائن" : "مسودة غير منشورة"}</p>{hasUnsavedChanges && <p role="status" className="mt-2 text-xs font-bold text-amber-800">هناك تعديلات غير محفوظة؛ الزبائن يرون النسخة المحفوظة فقط.</p>}</div>
+                <div className="min-w-0"><p className="text-sm font-black">حالة المنيو المحفوظ</p><p dir="ltr" className="mt-2 break-all text-xs text-[#947360]">{savedRestaurant ? clientUrl(savedRestaurant.slug) : ""}</p><p className="mt-2 text-xs font-bold text-[#796452]">{savedRestaurant?.published ? "منشور للزبائن" : "مسودة غير منشورة"}</p>{hasUnsavedChanges && <p role="status" className="mt-2 text-xs font-bold text-amber-800">هناك تعديلات غير محفوظة؛ الزبائن يرون النسخة المحفوظة فقط.</p>}</div>
                 {publicLink && <Link href={publicLink} target="_blank" className="rounded-full bg-[#2c211a] px-5 py-3 text-xs font-bold text-white">فتح منيو المطعم ↗</Link>}
                 {publicLink && <button type="button" onClick={copyPublicLink} className="rounded-full border border-[#bb8b65] px-5 py-3 text-xs font-bold text-[#93572e]">نسخ رابط المنيو</button>}
                 {publicLink && qrUrl && <a href={qrUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#bb8b65] px-5 py-3 text-xs font-bold text-[#93572e]">عرض QR للطباعة ↗</a>}

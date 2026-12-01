@@ -131,6 +131,13 @@ async function testDesktop() {
     const privateApi = await page.request.get(baseUrl + "/api/portal/restaurants");
     assert.equal(privateApi.status(), 503, "Unconfigured management API must remain closed");
     // Next.js streamed notFound UI may have HTTP 200; API must be 404 and page noindex.
+    const tenantHost = {"Host":"unpublished-test.webfikra.com"};
+    const tenantAdmin = await page.request.get(baseUrl + "/admin", {headers:tenantHost});
+    assert.equal(tenantAdmin.status(),404,"Tenant host cannot expose management pages");
+    const tenantAPI = await page.request.get(baseUrl + "/api/portal/session", {headers:tenantHost});
+    assert.equal(tenantAPI.status(),404,"Tenant host cannot expose management API");
+    const tenantRoot = await page.request.get(baseUrl + "/", {headers:tenantHost});
+    assert.match(await tenantRoot.text(), /هذه الصفحة غير موجودة|القائمة غير متاحة/);
     const hiddenMenuAPI = await page.request.get(baseUrl + "/api/public/menu/unpublished-test");
     assert.equal(hiddenMenuAPI.status(), 404, "Unpublished menu data must not be accessible");
     await page.goto(baseUrl + "/r/unpublished-test", { waitUntil: "domcontentloaded" });

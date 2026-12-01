@@ -1,3 +1,4 @@
+import { isClientSlug } from "@/lib/client-domain";
 import {
   cleanText, failure, readJson, requirePortal,
   sameOrigin, slugIsValid, success, supabase, uuid, validImage, validSocial,
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
   try { payload = await request.json(); } catch { return failure("طلب غير صالح"); }
   const parsed = parseRestaurant(payload);
   if ("error" in parsed) return failure(parsed.error || "بيانات غير صالحة");
+  if (!isClientSlug(parsed.values.slug)) return failure("اسم الدومين محجوز أو ينتهي بشرطة. اختر اسماً آخر.");
   try {
     const response = await supabase("/rest/v1/wf_restaurants?select=" + columns, {
       method: "POST",
