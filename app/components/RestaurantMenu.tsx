@@ -6,7 +6,7 @@ import type { PublishedMenu } from "@/lib/public-menu";
 export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
   const { restaurant, categories, items } = menu;
   const [language, setLanguage] = useState<"ar" | "en">("ar");
-  const [activeCategory, setActiveCategory] = useState(categories[0]?.id || "");
+  const [activeCategory, setActiveCategory] = useState("all");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [customer, setCustomer] = useState("");
@@ -23,7 +23,7 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
   const count = Object.values(cart).reduce((sum, n) => sum + n, 0);
   const total = useMemo(() =>
     items.reduce((sum, item) => sum + Number(item.price) * (cart[item.id] || 0), 0), [items, cart]);
-  const shownItems = items.filter((item) => item.category_id === activeCategory);
+  const shownItems = activeCategory === "all" ? categories.flatMap(category => items.filter(item => item.category_id === category.id)) : items.filter((item) => item.category_id === activeCategory);
 
   function money(value: number) {
     return restaurant.currency === "LBP"
@@ -86,6 +86,7 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <nav aria-label={t("أقسام المنيو", "Menu categories")} className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setActiveCategory("all")} aria-pressed={activeCategory === "all"} className="rounded-full border px-5 py-2.5 text-sm font-bold transition hover:-translate-y-0.5" style={activeCategory === "all" ? {backgroundColor:accent,color:"white",borderColor:accent} : {backgroundColor:"white",borderColor:"#dfd3c4"}}>{t("جميع الأصناف", "All items")}</button>
           {categories.map((category) =>
             <button type="button" key={category.id} onClick={() => setActiveCategory(category.id)} aria-pressed={category.id === activeCategory}
               className="rounded-full border px-5 py-2.5 text-sm font-bold transition hover:-translate-y-0.5"
@@ -95,7 +96,7 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
         </nav>
         {categories.length === 0 ? <p className="mt-12 rounded-2xl bg-white p-8 text-center text-[#8d7463]">{t("لا توجد أقسام منشورة بعد", "No menu categories published yet")}</p> : (
           <>
-            <h2 className="mb-6 mt-10 text-3xl font-black">{itemName(categories.find((c)=>c.id===activeCategory) || {name:"",name_en:""})}</h2>
+            <h2 className="mb-6 mt-10 text-3xl font-black">{activeCategory === "all" ? t("جميع الأصناف", "All items") : itemName(categories.find((c)=>c.id===activeCategory) || {name:"",name_en:""})}</h2>
             <div className={layout==="grid"?"grid gap-5 sm:grid-cols-2 lg:grid-cols-3":"grid gap-3"}>
               {shownItems.map((item)=>(
                 <article key={item.id} className={"overflow-hidden rounded-[25px] border border-[#e4d7c9] shadow-[0_8px_24px_rgba(47,28,14,.045)] "+(layout==="list"?"flex items-stretch":layout==="compact"?"":"")} style={{backgroundColor:surface,color:foreground}}>
