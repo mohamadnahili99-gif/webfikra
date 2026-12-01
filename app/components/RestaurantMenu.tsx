@@ -85,7 +85,7 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
           <p className="mt-4 max-w-2xl text-base leading-8 text-white/85">{(!arabic && restaurant.description_en ? restaurant.description_en : restaurant.description) || t("اختَر ما تحب من قائمتنا", "Discover something delicious today")}</p>
           <div className="mt-6 flex flex-wrap gap-3 text-xs text-white/80">
             {restaurant.address && <span>📍 {restaurant.address}</span>}
-            {restaurant.hours && <span>◷ {restaurant.hours}</span>}
+            {restaurant.hours && <div className="flex flex-col gap-1.5">{restaurant.hours.split(/[|\n]+/).map((hours, index) => <span key={index}>◷ {hours.trim()}</span>)}</div>}
           </div>
         </div>
       </section>
