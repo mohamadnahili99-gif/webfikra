@@ -54,14 +54,13 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
   const foreground = restaurant.theme_text || "#241B15";
   const heroImage = restaurant.cover_url.startsWith("https://") ? restaurant.cover_url : "";
   const logoImage = restaurant.logo_url.startsWith("https://") ? restaurant.logo_url : "";
-  const featuredLogo = restaurant.slug === "menunhaily" && Boolean(logoImage);
 
   return (
     <main lang={language} dir={arabic ? "rtl" : "ltr"} className="min-h-screen" style={{backgroundColor:background,color:foreground,fontFamily:restaurant.font_style==="classic"?"Georgia, serif":"system-ui, sans-serif"}}>
       <header className="sticky top-0 z-40 border-b border-[#e3d9ca] bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            {logoImage ? <span role="img" aria-label={restaurantName} className={featuredLogo ? "h-14 w-20 shrink-0 bg-contain bg-no-repeat bg-center sm:h-20 sm:w-28" : "h-11 w-11 shrink-0 rounded-xl bg-cover bg-center"} style={{backgroundImage:"url(" + JSON.stringify(logoImage) + ")"}} /> : <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#251a13] text-xl text-white">🍽</span>}
+            {logoImage ? <span role="img" aria-label={restaurantName} className="h-11 w-11 shrink-0 rounded-xl bg-cover bg-center" style={{backgroundImage:"url(" + JSON.stringify(logoImage) + ")"}} /> : <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#251a13] text-xl text-white">🍽</span>}
             <div className="min-w-0"><p className="truncate text-base font-black">{restaurantName}</p><p className="text-[11px] text-[#8b7969]">{t("قائمتنا الرقمية", "Our Digital Menu")}</p></div>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -71,11 +70,6 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
         </div>
       </header>
 
-      {featuredLogo && <section aria-label={restaurantName} className="flex justify-center px-4 py-4 sm:py-6" style={{backgroundColor:surface}}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoImage} alt={restaurantName} width={400} height={300} className="h-auto max-h-[300px] w-[min(85vw,400px)] object-contain" fetchPriority="high" />
-      </section>}
-      
       <section className="relative isolate min-h-[290px] overflow-hidden bg-[#302017] px-5 py-16 text-white sm:min-h-[330px] sm:py-20">
         {heroImage && <div aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-center opacity-40" style={{backgroundImage:"url(" + JSON.stringify(heroImage) + ")"}}/>}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-l from-black/50 to-black/15" />
