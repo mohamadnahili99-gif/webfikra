@@ -1,13 +1,17 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { PublishedMenu } from "@/lib/public-menu";
+
+type Dough = "white" | "brown";
+const doughTypes: Dough[] = ["white", "brown"];
 
 export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
   const { restaurant, categories, items } = menu;
   const [language, setLanguage] = useState<"ar" | "en">("ar");
   const [activeCategory, setActiveCategory] = useState("all");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [doughChoices, setDoughChoices] = useState<Record<string, Dough>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [customer, setCustomer] = useState("");
   const [address, setAddress] = useState("");
@@ -19,10 +23,17 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
   const itemDetails = (i: { description: string; description_en: string }) => !arabic && i.description_en ? i.description_en : i.description;
   const accent = /^#[0-9a-fA-F]{6}$/.test(restaurant.accent_color) ? restaurant.accent_color : "#EF9754";
 
-  const selectedItems = items.filter((item) => (cart[item.id] || 0) > 0);
-  const count = Object.values(cart).reduce((sum, n) => sum + n, 0);
-  const total = useMemo(() =>
-    items.reduce((sum, item) => sum + Number(item.price) * (cart[item.id] || 0), 0), [items, cart]);
+  const hasDough = (item: { category_id: string }) => restaurant.slug === "menunhaily" &&
+    ["7e6f44b4-b6fe-4cfa-9dea-ef4fc3e09733", "409994ab-91b1-4c9e-bdc0-2f3c06b18335"].includes(item.category_id);
+  const doughLabel = (dough: Dough) => dough === "white" ? t("عجين أبيض", "White dough") : t("عجين أسمر", "Brown dough");
+  const cartKey = (id: string, dough: Dough | null) => dough ? id + ":" + dough : id;
+  const currentKey = (item: {id:string;category_id:string}) => cartKey(item.id, hasDough(item) ? doughChoices[item.id] || "white" : null);
+  const selectedItems = items.flatMap(item => {
+    const variants: (Dough | null)[] = hasDough(item) ? doughTypes : [null];
+    return variants.map(dough => ({item, dough, key:cartKey(item.id,dough), quantity:cart[cartKey(item.id,dough)] || 0})).filter(line => line.quantity > 0);
+  });
+  const count = selectedItems.reduce((sum,line) => sum + line.quantity, 0);
+  const total = selectedItems.reduce((sum,line) => sum + Number(line.item.price)*line.quantity, 0);
   const shownItems = activeCategory === "all" ? categories.flatMap(category => items.filter(item => item.category_id === category.id)) : items.filter((item) => item.category_id === activeCategory);
 
   function money(value: number) {
@@ -38,8 +49,8 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
     if (!count || !customer.trim() || !address.trim()) return;
     const lines = [
       arabic ? "طلب جديد من: " + restaurantName : "New order from " + restaurantName,
-      ...selectedItems.map((item, index) =>
-        (index + 1) + ". " + itemName(item) + " × " + cart[item.id] + " — " + money(Number(item.price) * cart[item.id])),
+      ...selectedItems.map(({item,dough,quantity}, index) =>
+        (index + 1) + ". " + itemName(item) + (dough ? " (" + doughLabel(dough) + ")" : "") + " × " + quantity + " — " + money(Number(item.price) * quantity)),
       arabic ? "المجموع: " + money(total) : "Total: " + money(total),
       arabic ? "الاسم: " + customer.trim() : "Name: " + customer.trim(),
       arabic ? "العنوان: " + address.trim() : "Address: " + address.trim(),
@@ -122,12 +133,22 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
                       <span className="shrink-0 font-black" style={{color:accent}}>{money(Number(item.price))}</span>
                     </div>
                     {itemDetails(item) && <p className="mt-2 text-sm leading-6 opacity-80">{itemDetails(item)}</p>}
+                    {hasDough(item) && <fieldset className="mt-4 rounded-xl border border-black/15 p-3">
+                      <legend className="px-1 text-sm font-bold">{t("نوع العجين", "Dough type")}</legend>
+                      <div className="flex flex-wrap gap-2">
+                        {doughTypes.map(dough => <label key={dough} className="flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold" style={(doughChoices[item.id] || "white") === dough ? {backgroundColor:accent,color:"white",borderColor:accent} : {backgroundColor:surface,color:foreground,borderColor:"#d8cab9"}}>
+                          <input type="radio" name={"dough-"+item.id} value={dough} checked={(doughChoices[item.id] || "white") === dough} onChange={()=>setDoughChoices(current=>({...current,[item.id]:dough}))} className="accent-current" />
+                          {doughLabel(dough)}
+                        </label>)}
+                      </div>
+                      <p className="mt-2 text-xs opacity-80">{t("السعر نفسه للنوعين", "Same price for both")}</p>
+                    </fieldset>}
                     <div className="mt-6 flex items-center justify-between gap-3">
-                      <button type="button" className="rounded-full px-5 py-2.5 text-sm font-black text-white" style={{backgroundColor:accent}} onClick={() => changeQuantity(item.id,1)}>{t("إضافة +", "Add +")}</button>
+                      <button type="button" className="rounded-full px-5 py-2.5 text-sm font-black text-white" style={{backgroundColor:accent}} onClick={() => changeQuantity(currentKey(item),1)}>{t("إضافة +", "Add +")}</button>
                       <div className="flex items-center gap-3">
-                        <button type="button" disabled={!cart[item.id]} aria-label={t("إنقاص", "Decrease")} onClick={() => changeQuantity(item.id,-1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold disabled:opacity-35">−</button>
-                        <span className="w-4 text-center text-sm font-bold">{cart[item.id] || 0}</span>
-                        <button type="button" aria-label={t("زيادة", "Increase")} onClick={() => changeQuantity(item.id,1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">+</button>
+                        <button type="button" disabled={!cart[currentKey(item)]} aria-label={t("إنقاص", "Decrease")} onClick={() => changeQuantity(currentKey(item),-1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold disabled:opacity-35">−</button>
+                        <span className="w-4 text-center text-sm font-bold">{cart[currentKey(item)] || 0}</span>
+                        <button type="button" aria-label={t("زيادة", "Increase")} onClick={() => changeQuantity(currentKey(item),1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">+</button>
                       </div>
                     </div>
                   </div>
@@ -152,18 +173,18 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
             {!count ? <p className="my-12 text-center text-[#857468]">{t("السلة فارغة. أضف صنفاً أولاً.", "Your cart is empty. Add a dish first.")}</p> : (
               <>
                 <div className="my-6 space-y-3 border-y border-[#e9dfd5] py-5">
-                  {selectedItems.map((item)=>(
-                    <div key={item.id} className="flex items-center justify-between gap-4 text-sm">
+                  {selectedItems.map(({item,dough,key,quantity})=>(
+                    <div key={key} className="flex items-center justify-between gap-4 text-sm">
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold">{itemName(item)}</p>
+                        <p className="font-semibold">{itemName(item)}</p>{dough && <p className="mt-1 text-xs font-bold" style={{color:accent}}>{doughLabel(dough)}</p>}
                         <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <button type="button" aria-label={t("إنقاص " + itemName(item), "Decrease " + itemName(item))} onClick={() => changeQuantity(item.id,-1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">−</button>
-                          <span className="min-w-6 text-center font-bold" aria-live="polite">{cart[item.id]}</span>
-                          <button type="button" aria-label={t("زيادة " + itemName(item), "Increase " + itemName(item))} onClick={() => changeQuantity(item.id,1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">+</button>
-                          <button type="button" onClick={() => setCart(current => { const next = {...current}; delete next[item.id]; return next; })} className="px-2 py-2 text-xs font-bold text-red-700 underline">{t("حذف", "Remove")}</button>
+                          <button type="button" aria-label={t("إنقاص " + itemName(item), "Decrease " + itemName(item)) + (dough ? " " + doughLabel(dough) : "")} onClick={() => changeQuantity(key,-1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">−</button>
+                          <span className="min-w-6 text-center font-bold" aria-live="polite">{quantity}</span>
+                          <button type="button" aria-label={t("زيادة " + itemName(item), "Increase " + itemName(item)) + (dough ? " " + doughLabel(dough) : "")} onClick={() => changeQuantity(key,1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">+</button>
+                          <button type="button" onClick={() => setCart(current => { const next = {...current}; delete next[key]; return next; })} className="px-2 py-2 text-xs font-bold text-red-700 underline">{t("حذف", "Remove")}</button>
                         </div>
                       </div>
-                      <span className="shrink-0 font-black">{money(Number(item.price)*cart[item.id])}</span>
+                      <span className="shrink-0 font-black">{money(Number(item.price)*quantity)}</span>
                     </div>
                   ))}
                 </div>
