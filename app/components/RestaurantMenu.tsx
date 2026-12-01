@@ -52,6 +52,21 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
   const background = restaurant.theme_background || "#FBF7F0";
   const surface = restaurant.theme_surface || "#FFFFFF";
   const foreground = restaurant.theme_text || "#241B15";
+  const categoryPalette: Record<string, {backgroundColor:string;color:string}> = {
+    "7e6f44b4-b6fe-4cfa-9dea-ef4fc3e09733": {backgroundColor:"#DCE6CC",color:"#34482C"},
+    "409994ab-91b1-4c9e-bdc0-2f3c06b18335": {backgroundColor:"#F5E5AC",color:"#705419"},
+    "27eeee92-c78b-4974-a184-3ff5f3b5e51b": {backgroundColor:"#F3D4C8",color:"#943E2A"},
+    "9c819f97-554c-4e84-a67d-da2b73713600": {backgroundColor:"#E7D2BF",color:"#754C30"},
+    "cfd806f6-42c0-4180-ad49-7a0b860f2ec8": {backgroundColor:"#F0D4A1",color:"#80551F"},
+    "000ab402-b9c5-4e2e-a6bf-0d686560f519": {backgroundColor:"#C5DFD3",color:"#245C49"},
+  };
+  const categoryColor = (id:string) => restaurant.slug === "menunhaily" ? categoryPalette[id] : undefined;
+  const categoryButtonStyle = (id:string) => {
+    const palette = categoryColor(id);
+    const selected = id === activeCategory;
+    if (palette) return {...palette,borderColor:selected ? palette.color : palette.backgroundColor,boxShadow:selected ? "inset 0 0 0 2px "+palette.color : undefined};
+    return selected ? {backgroundColor:accent,color:"white",borderColor:accent} : {backgroundColor:id==="all" && restaurant.slug==="menunhaily" ? accent : "white",color:id==="all" && restaurant.slug==="menunhaily" ? "white" : undefined,borderColor:"#dfd3c4"};
+  };
   const heroImage = restaurant.cover_url.startsWith("https://") ? restaurant.cover_url : "";
   const logoImage = restaurant.logo_url.startsWith("https://") ? restaurant.logo_url : "";
 
@@ -86,11 +101,11 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
 
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <nav aria-label={t("أقسام المنيو", "Menu categories")} className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setActiveCategory("all")} aria-pressed={activeCategory === "all"} className="rounded-full border px-5 py-2.5 text-sm font-bold transition hover:-translate-y-0.5" style={activeCategory === "all" ? {backgroundColor:accent,color:"white",borderColor:accent} : {backgroundColor:"white",borderColor:"#dfd3c4"}}>{t("جميع الأصناف", "All items")}</button>
+          <button type="button" onClick={() => setActiveCategory("all")} aria-pressed={activeCategory === "all"} className="rounded-full border px-5 py-2.5 text-sm font-bold transition hover:-translate-y-0.5" style={categoryButtonStyle("all")}>{t("جميع الأصناف", "All items")}</button>
           {categories.map((category) =>
             <button type="button" key={category.id} onClick={() => setActiveCategory(category.id)} aria-pressed={category.id === activeCategory}
               className="rounded-full border px-5 py-2.5 text-sm font-bold transition hover:-translate-y-0.5"
-              style={category.id === activeCategory ? {backgroundColor:accent,color:"white",borderColor:accent} : {backgroundColor:"white",borderColor:"#dfd3c4"}}>
+              style={categoryButtonStyle(category.id)}>
               {itemName(category)}
             </button>)}
         </nav>
@@ -99,7 +114,7 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
             <h2 className="mb-6 mt-10 text-3xl font-black">{activeCategory === "all" ? t("جميع الأصناف", "All items") : itemName(categories.find((c)=>c.id===activeCategory) || {name:"",name_en:""})}</h2>
             <div className={layout==="grid"?"grid gap-5 sm:grid-cols-2 lg:grid-cols-3":"grid gap-3"}>
               {shownItems.map((item)=>(
-                <article key={item.id} className={"overflow-hidden rounded-[25px] border border-[#e4d7c9] shadow-[0_8px_24px_rgba(47,28,14,.045)] "+(layout==="list"?"flex items-stretch":layout==="compact"?"":"")} style={{backgroundColor:surface,color:foreground}}>
+                <article key={item.id} className={"overflow-hidden rounded-[25px] border border-[#e4d7c9] shadow-[0_8px_24px_rgba(47,28,14,.045)] "+(layout==="list"?"flex items-stretch":layout==="compact"?"":"")} style={{backgroundColor:categoryColor(item.category_id)?.backgroundColor || surface,color:categoryColor(item.category_id)?.color || foreground}}>
                   {layout==="compact" ? null : item.image_url.startsWith("https://") ? <div role="img" aria-label={itemName(item)} className={(layout==="list"?"w-24 shrink-0 self-stretch sm:w-40":"h-48")+" bg-[#e9ded2] bg-cover bg-center"} style={{backgroundImage:"url(" + JSON.stringify(item.image_url) + ")"}}/> : <div className={"grid place-items-center bg-[#ede3d8] text-5xl "+(layout==="list"?"w-24 shrink-0 sm:w-40":"h-40")} aria-hidden="true">🍽️</div>}
                   <div className={layout==="compact"?"min-w-0 flex-1 p-3":"min-w-0 flex-1 p-5"}>
                     <div className="flex items-start justify-between gap-3">
