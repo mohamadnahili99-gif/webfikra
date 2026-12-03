@@ -24,7 +24,7 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
   const accent = /^#[0-9a-fA-F]{6}$/.test(restaurant.accent_color) ? restaurant.accent_color : "#EF9754";
 
   const hasDough = (item: { category_id: string }) => restaurant.slug === "menunhaily" &&
-    ["7e6f44b4-b6fe-4cfa-9dea-ef4fc3e09733", "409994ab-91b1-4c9e-bdc0-2f3c06b18335"].includes(item.category_id);
+    ["7e6f44b4-b6fe-4cfa-9dea-ef4fc3e09733", "409994ab-91b1-4c9e-bdc0-2f3c06b18335", "27eeee92-c78b-4974-a184-3ff5f3b5e51b", "9c819f97-554c-4e84-a67d-da2b73713600"].includes(item.category_id);
   const doughLabel = (dough: Dough) => dough === "white" ? t("عجين أبيض", "White dough") : t("عجين أسمر", "Brown dough");
   const cartKey = (id: string, dough: Dough | null) => dough ? id + ":" + dough : id;
   const currentKey = (item: {id:string;category_id:string}) => cartKey(item.id, hasDough(item) ? doughChoices[item.id] || "white" : null);
@@ -123,11 +123,29 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
         {categories.length === 0 ? <p className="mt-12 rounded-2xl bg-white p-8 text-center text-[#8d7463]">{t("لا توجد أقسام منشورة بعد", "No menu categories published yet")}</p> : (
           <>
             <h2 className="mb-6 mt-10 text-3xl font-black">{activeCategory === "all" ? t("جميع الأصناف", "All items") : itemName(categories.find((c)=>c.id===activeCategory) || {name:"",name_en:""})}</h2>
-            <div className={layout==="grid"?"grid gap-5 sm:grid-cols-2 lg:grid-cols-3":"grid gap-3"}>
+            <div className={restaurant.slug==="menunhaily"?"grid gap-2":layout==="grid"?"grid gap-5 sm:grid-cols-2 lg:grid-cols-3":"grid gap-3"}>
               {shownItems.map((item)=>(
                 <article key={item.id} className={"overflow-hidden rounded-[25px] border border-[#e4d7c9] shadow-[0_8px_24px_rgba(47,28,14,.045)] "+(layout==="list"?"flex items-stretch":layout==="compact"?"":"")} style={{backgroundColor:categoryColor(item.category_id)?.backgroundColor || surface,color:categoryColor(item.category_id)?.color || foreground}}>
                   {layout==="compact" ? null : item.image_url.startsWith("https://") ? <div role="img" aria-label={itemName(item)} className={(layout==="list"?"w-24 shrink-0 self-stretch sm:w-40":"h-48")+" bg-[#e9ded2] bg-cover bg-center"} style={{backgroundImage:"url(" + JSON.stringify(item.image_url) + ")"}}/> : <div className={"grid place-items-center bg-[#ede3d8] text-5xl "+(layout==="list"?"w-24 shrink-0 sm:w-40":"h-40")} aria-hidden="true">🍽️</div>}
                   <div className={layout==="compact"?"min-w-0 flex-1 p-3":"min-w-0 flex-1 p-5"}>
+                    {restaurant.slug === "menunhaily" ? <>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <h3 className="min-w-0 text-base font-black">{itemName(item)}</h3>
+                      {hasDough(item) && <div role="group" aria-label={t("نوع العجين", "Dough type")+" "+itemName(item)} className="flex shrink-0 gap-1">
+                        {doughTypes.map(dough => <button type="button" key={dough} aria-pressed={(doughChoices[item.id] || "white") === dough} aria-label={doughLabel(dough)} onClick={()=>setDoughChoices(current=>({...current,[item.id]:dough}))} className="min-h-9 rounded-lg border px-2 text-xs font-bold" style={(doughChoices[item.id] || "white") === dough ? {backgroundColor:accent,color:"white",borderColor:accent} : {backgroundColor:surface,color:foreground,borderColor:"#d8cab9"}}>{dough === "white" ? t("أبيض","White") : t("أسمر","Brown")}</button>)}
+                      </div>}
+                    </div>
+                    {itemDetails(item) && <p className="mt-1 text-xs leading-5 opacity-80">{itemDetails(item)}</p>}
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <span className="shrink-0 text-sm font-black" style={{color:accent}}>{money(Number(item.price))}</span>
+                      <div className="flex items-center gap-1.5">
+                        <button type="button" disabled={!cart[currentKey(item)]} aria-label={t("إنقاص", "Decrease")} onClick={() => changeQuantity(currentKey(item),-1)} className="grid h-9 w-9 place-items-center rounded-full border border-black/15 font-bold disabled:opacity-35">−</button>
+                        <span className="min-w-4 text-center text-sm font-bold">{cart[currentKey(item)] || 0}</span>
+                        <button type="button" aria-label={t("زيادة", "Increase")} onClick={() => changeQuantity(currentKey(item),1)} className="grid h-9 w-9 place-items-center rounded-full border border-black/15 font-bold">+</button>
+                        <button type="button" className="min-h-9 rounded-full px-3 text-xs font-black text-white" style={{backgroundColor:accent}} onClick={() => changeQuantity(currentKey(item),1)}>{t("إضافة +", "Add +")}</button>
+                      </div>
+                    </div>
+                    </> : <>
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="text-lg font-black">{itemName(item)}</h3>
                       <span className="shrink-0 font-black" style={{color:accent}}>{money(Number(item.price))}</span>
@@ -151,6 +169,7 @@ export default function RestaurantMenu({ menu }: { menu: PublishedMenu }) {
                         <button type="button" aria-label={t("زيادة", "Increase")} onClick={() => changeQuantity(currentKey(item),1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e2d2c2] font-bold">+</button>
                       </div>
                     </div>
+                    </>}
                   </div>
                 </article>
               ))}
