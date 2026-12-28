@@ -86,10 +86,6 @@ export default function AzizPage() {
             <div className="mb-3 h-1 w-14 bg-[#e95b2d]" />
             <h1 className="text-[38px] font-black leading-tight tracking-tight text-[#24211f] sm:text-5xl md:text-[62px]">فروج العزيز</h1>
             <p className="mt-3 text-sm font-bold text-[#a34b2b] sm:text-base">ذبح حلال طازج يومياً داخل المحل</p>
-            <a href="/frouj-aziz-logo.jpg" download="frouj-al-aziz-logo.jpg" className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#d9cfc0] bg-white px-4 py-2.5 text-xs font-extrabold text-[#3a3029] shadow-sm transition hover:border-[#e95b2d] hover:text-[#d94b27]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-              تحميل الشعار
-            </a>
             <div className="mt-6 flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#e95b2d]" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#e95b2d]/50" />
