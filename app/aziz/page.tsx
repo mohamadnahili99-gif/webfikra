@@ -109,7 +109,7 @@ export default function AzizPage() {
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-8 text-white/65 sm:text-lg md:mx-0">
-            اكتشفوا صور منتجاتنا، وتابعوا جديدنا وعروضنا، أو تواصلوا معنا مباشرة عبر منصاتنا.
+            ذبح حلال طازج يومياً داخل المحل، مع تشكيلة من الفروج الطازج والمفرزات. تابعوا جديدنا أو تواصلوا معنا مباشرة.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:justify-start">
             <a href={links.whatsapp} target="_blank" rel="noreferrer" className="rounded-xl bg-[#168b48] px-7 py-4 text-center font-extrabold text-white shadow-lg shadow-emerald-950/40 transition hover:-translate-y-1 hover:bg-[#1aa454]">
@@ -148,7 +148,7 @@ export default function AzizPage() {
           <div className="mb-8 text-center">
             <p className="text-xs font-black tracking-[.2em] text-[#ff9a68]">OUR PRODUCTS</p>
             <h2 className="mt-3 text-3xl font-black sm:text-4xl">من منتجاتنا</h2>
-            <p className="mt-3 text-sm leading-7 text-white/50">مساحة لعرض صور المنتجات والتشكيلة المتوفرة في المتجر.</p>
+            <p className="mt-3 text-sm leading-7 text-white/50">ذبح حلال طازج يومياً داخل المحل، وتشكيلة من الفروج والقطع والمفرزات.</p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
             {gallery.map((item) => (
@@ -164,7 +164,15 @@ export default function AzizPage() {
               </article>
             ))}
           </div>
-          <p className="mt-5 text-center text-xs text-white/35">يمكن استبدال الصور بصور منتجات المتجر الأصلية قبل النشر النهائي.</p>
+          <div className="mt-8 rounded-3xl border border-[#f05a24]/20 bg-[#f05a24]/[0.06] p-5 sm:p-7">
+            <h3 className="text-center text-xl font-black text-[#ffb16d]">تشكيلة من الأصناف المتوفرة</h3>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {["فاهيتا","همبرغر","كرسبي","سكالوب","شاورما","شيش طاووق","جناحات","سفائن","فخاد","جناح","رقاب","سودة","قوانص","جميع أنواع المفرزات"].map((name) => (
+                <span key={name} className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm font-bold text-white/80">{name}</span>
+              ))}
+            </div>
+          </div>
+          <p className="mt-5 text-center text-xs text-white/35">صور المعرض الحالية توضيحية، ويمكن تحديثها بصور المنتجات الأصلية متى توفرت.</p>
         </div>
       </section>
 
@@ -194,7 +202,7 @@ export default function AzizPage() {
       <footer className="relative z-10 border-t border-white/10 bg-black/40 px-5 py-9 text-center">
         <p className="text-lg font-black text-[#ffb16d]">فروج العزيز</p>
         <p className="mt-2 text-sm text-white/50">شكراً لثقتكم بنا ❤️</p>
-        <a href="https://webfikra.com/" className="mt-5 inline-block text-xs text-white/35 transition hover:text-[#ff9a68]">Design by webfikra.com</a>
+        <a href="https://webfikra.com/" target="_blank" rel="noreferrer" className="mt-5 inline-block text-xs text-white/35 transition hover:text-[#ff9a68]">Design by webfikra.com</a>
       </footer>
     </main>
   );
