@@ -1,3 +1,7 @@
+import { Cairo } from "next/font/google";
+
+const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700", "800", "900"], display: "swap" });
+
 const freshProducts = [
   { name: "فروج كامل", image: "https://besd-bir.org/assets/uploaded/products/pilic-roaster.jpg", position: "center" },
   { name: "سفائن", image: "https://www.halalfreshmeatz.com/images/chicken_cuts.png", position: "center" },
@@ -42,10 +46,10 @@ function ProductGrid({ items }: { items: { name: string; image: string; position
   );
 }
 
-function SocialIcon({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+function SocialIcon({ href, label, tone, children }: { href: string; label: string; tone: string; children: React.ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noreferrer" aria-label={label}
-      className="grid h-11 w-11 place-items-center rounded-full border border-[#ded8ce] text-[#292522] transition hover:border-[#e95a2b] hover:bg-[#e95a2b] hover:text-white">
+      className={`grid h-12 w-12 place-items-center rounded-2xl text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:h-14 sm:w-14 ${tone}`}>
       {children}
     </a>
   );
@@ -58,12 +62,12 @@ export const metadata = {
 
 export default function AzizPage() {
   return (
-    <main dir="rtl" className="min-h-screen bg-[#fbfaf7] text-[#292522]">
+    <main dir="rtl" className={`${cairo.className} min-h-screen bg-[#fbfaf7] text-[#292522]`}>
       <header className="border-b border-[#eae6de] bg-white">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 py-3 sm:px-8 sm:py-4">
           <div className="flex items-center gap-3">
             <div className="h-[58px] w-[58px] overflow-hidden rounded-full border-[3px] border-[#ef642f] bg-black shadow-sm sm:h-[68px] sm:w-[68px]">
-              <img src="/frouj-aziz-logo.jpg" alt="شعار فروج العزيز" className="h-full w-full object-cover" />
+              <img src="/frouj-aziz-logo.jpg" alt="شعار فروج العزيز" className="h-full w-full object-contain p-1" />
             </div>
             <div>
               <div className="text-xl font-black tracking-tight sm:text-2xl">فروج العزيز</div>
@@ -82,6 +86,10 @@ export default function AzizPage() {
             <div className="mb-3 h-1 w-14 bg-[#e95b2d]" />
             <h1 className="text-[38px] font-black leading-tight tracking-tight text-[#24211f] sm:text-5xl md:text-[62px]">فروج العزيز</h1>
             <p className="mt-3 text-sm font-bold text-[#a34b2b] sm:text-base">ذبح حلال طازج يومياً داخل المحل</p>
+            <a href="/frouj-aziz-logo.jpg" download="frouj-al-aziz-logo.jpg" className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#d9cfc0] bg-white px-4 py-2.5 text-xs font-extrabold text-[#3a3029] shadow-sm transition hover:border-[#e95b2d] hover:text-[#d94b27]">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              تحميل الشعار
+            </a>
             <div className="mt-6 flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#e95b2d]" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#e95b2d]/50" />
@@ -119,16 +127,16 @@ export default function AzizPage() {
       <footer className="border-t border-[#eae6de] bg-white px-4 py-8 sm:px-8 sm:py-10">
         <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5">
           <div className="flex items-center gap-3">
-            <SocialIcon href="https://wa.me/96179432852" label="WhatsApp">
+            <SocialIcon href="https://wa.me/96179432852" label="WhatsApp" tone="bg-[#20b968] hover:bg-[#159957]">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.12 0C5.56 0 .22 5.34.22 11.9c0 2.1.55 4.16 1.6 5.97L.12 24l6.28-1.65a11.9 11.9 0 0 0 5.7 1.45h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.49-8.42ZM12.11 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.38a9.86 9.86 0 1 1 8.38 4.63Zm5.42-7.39c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
             </SocialIcon>
-            <SocialIcon href="https://www.instagram.com/frouj_alezz/" label="Instagram">
+            <SocialIcon href="https://www.instagram.com/frouj_alezz/" label="Instagram" tone="bg-gradient-to-br from-[#ffd76a] via-[#f04472] to-[#8134af] hover:brightness-105">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg>
             </SocialIcon>
-            <SocialIcon href="https://www.tiktok.com/@al_sha7ror" label="TikTok">
+            <SocialIcon href="https://www.tiktok.com/@al_sha7ror" label="TikTok" tone="bg-[#171717] hover:bg-[#333]">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M19.6 6.3a5.7 5.7 0 0 1-3.5-4.8V1h-3.8v14.1a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .8.1V8.5a7 7 0 1 0 5.8 6.9V8.2a9.4 9.4 0 0 0 5.5 1.8V6.2c-.7 0-1.4 0-2-.2Z"/></svg>
             </SocialIcon>
-            <SocialIcon href="tel:+96179432852" label="اتصال">
+            <SocialIcon href="tel:+96179432852" label="اتصال" tone="bg-gradient-to-br from-[#f27635] to-[#d92b2f] hover:brightness-105">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 8.9a16 16 0 0 0 6 6l.2-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.8 2.1Z"/></svg>
             </SocialIcon>
           </div>
