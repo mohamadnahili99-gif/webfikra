@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 const links = {
   whatsapp: "https://wa.me/96179432852",
   instagram: "https://www.instagram.com/frouj_alezz/",
@@ -131,12 +129,9 @@ export default function AzizPage() {
           <div className="relative rounded-[2rem] border border-[#f05a24]/40 bg-gradient-to-br from-[#f05a24]/20 via-[#25201e] to-[#171717] p-3 shadow-[0_25px_90px_rgba(0,0,0,.55)]">
             <div className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-[#f05a24]/10 blur-2xl" />
             <div className="relative overflow-hidden rounded-[1.5rem] bg-black p-4">
-              <Image
-                src="/frouj-aziz-logo.jpg"
+              <img
+                src="/frouj-aziz-logo.svg"
                 alt="شعار فروج العزيز"
-                width={600}
-                height={600}
-                priority
                 className="h-auto w-full rounded-xl object-contain"
               />
             </div>
@@ -159,7 +154,7 @@ export default function AzizPage() {
             {gallery.map((item) => (
               <article key={item.title} className="group overflow-hidden rounded-3xl border border-white/10 bg-[#191919] transition hover:-translate-y-1 hover:border-[#f05a24]/50">
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image src={item.image} alt={item.title} fill sizes="(max-width: 768px) 100vw, 33vw" unoptimized className="object-cover transition duration-700 group-hover:scale-105" />
+                  <img src={item.image} alt={item.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
                 </div>
                 <div className="p-5">
@@ -190,7 +185,7 @@ export default function AzizPage() {
           <h3 className="text-2xl font-black">صفحتنا في متناول يدك</h3>
           <p className="mt-2 text-sm leading-7 text-white/55">امسح رمز QR للوصول إلى صورنا وحساباتنا وروابط التواصل.</p>
           <div className="mt-6 rounded-2xl bg-white p-3 shadow-[0_15px_45px_rgba(0,0,0,.35)]">
-            <Image src={qrUrl} alt="رمز QR لصفحة فروج العزيز" width={240} height={240} unoptimized />
+            <img src={qrUrl} alt="رمز QR لصفحة فروج العزيز" width="240" height="240" className="h-[240px] w-[240px]" />
           </div>
           <p className="mt-4 text-xs text-white/45" dir="ltr">aziz.webfikra.com</p>
         </aside>
