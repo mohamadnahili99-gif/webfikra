@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 
 const links = {
@@ -161,7 +159,7 @@ export default function AzizPage() {
             {gallery.map((item) => (
               <article key={item.title} className="group overflow-hidden rounded-3xl border border-white/10 bg-[#191919] transition hover:-translate-y-1 hover:border-[#f05a24]/50">
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image src={item.image} alt={item.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                  <Image src={item.image} alt={item.title} fill sizes="(max-width: 768px) 100vw, 33vw" unoptimized className="object-cover transition duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
                 </div>
                 <div className="p-5">
