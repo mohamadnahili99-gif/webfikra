@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import { logout } from "../restaurants/login/actions";
 
+export const instant = false;
+
 export default async function AdminPage() {
   const ownerId = process.env.WEBFIKRA_OWNER_ID;
   if (!ownerId) redirect("/restaurants/login?error=configuration");
