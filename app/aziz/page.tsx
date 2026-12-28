@@ -67,7 +67,7 @@ function SocialLink({
 }
 
 export const metadata = {
-  title: "فروج العزيز | تواصل معنا",
+  title: "فروج العزيز | دجاج طازج ومفرزات",
   description:
     "تابع فروج العزيز على واتساب وإنستغرام وتيك توك، وتعرّف على منتجاتنا وصورنا.",
 };
@@ -130,7 +130,7 @@ export default function AzizPage() {
             <div className="absolute -inset-4 -z-10 rounded-[2.5rem] bg-[#f05a24]/10 blur-2xl" />
             <div className="relative overflow-hidden rounded-[1.5rem] bg-black p-4">
               <img
-                src="/frouj-aziz-logo.svg"
+                src="/frouj-aziz-logo.jpg"
                 alt="شعار فروج العزيز"
                 className="h-auto w-full rounded-xl object-contain"
               />
@@ -150,29 +150,30 @@ export default function AzizPage() {
             <h2 className="mt-3 text-3xl font-black sm:text-4xl">من منتجاتنا</h2>
             <p className="mt-3 text-sm leading-7 text-white/50">ذبح حلال طازج يومياً داخل المحل، وتشكيلة من الفروج والقطع والمفرزات.</p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
-            {gallery.map((item) => (
-              <article key={item.title} className="group overflow-hidden rounded-3xl border border-white/10 bg-[#191919] transition hover:-translate-y-1 hover:border-[#f05a24]/50">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img src={item.image} alt={item.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-                </div>
-                <div className="p-5">
-                  <h3 className="text-lg font-black">{item.title}</h3>
-                  <p className="mt-2 text-sm text-white/50">{item.subtitle}</p>
-                </div>
-              </article>
-            ))}
+          <div className="grid gap-5 md:grid-cols-2">
+            <article className="rounded-3xl border border-[#f05a24]/30 bg-gradient-to-br from-[#f05a24]/10 to-white/[0.025] p-6 sm:p-7">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#f05a24]/15 text-2xl">🍗</span>
+                <div><h3 className="text-xl font-black text-[#ffb16d]">دجاج ني</h3><p className="mt-1 text-xs text-white/45">ذبح حلال طازج يومياً</p></div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {["فروج كامل","سفائن","فخاد","جناح","رقاب","سودة","قوانص"].map((name) => <span key={name} className="rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-center text-sm font-bold text-white/85">{name}</span>)}
+              </div>
+            </article>
+            <article className="rounded-3xl border border-[#f05a24]/30 bg-gradient-to-br from-[#d51f2b]/10 to-white/[0.025] p-6 sm:p-7">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#d51f2b]/15 text-2xl">🔥</span>
+                <div><h3 className="text-xl font-black text-[#ffb16d]">مفرزات نية</h3><p className="mt-1 text-xs text-white/45">تشكيلة متنوعة من المفرزات</p></div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {["فاهيتا","همبرغر دجاج","همبرغر لحمة","كرسبي","سكالوب","شاورما","شيش طاووق","جناحات","نقانق دجاج"].map((name) => <span key={name} className="rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-center text-sm font-bold text-white/85">{name}</span>)}
+              </div>
+            </article>
           </div>
-          <div className="mt-8 rounded-3xl border border-[#f05a24]/20 bg-[#f05a24]/[0.06] p-5 sm:p-7">
-            <h3 className="text-center text-xl font-black text-[#ffb16d]">تشكيلة من الأصناف المتوفرة</h3>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {["فاهيتا","همبرغر","كرسبي","سكالوب","شاورما","شيش طاووق","جناحات","سفائن","فخاد","جناح","رقاب","سودة","قوانص","جميع أنواع المفرزات"].map((name) => (
-                <span key={name} className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm font-bold text-white/80">{name}</span>
-              ))}
-            </div>
+          <div className="mt-6 rounded-2xl border border-[#f05a24]/25 bg-black/30 px-5 py-4 text-center">
+            <p className="text-base font-black text-white sm:text-lg">ذبح حلال طازج يومياً داخل المحل</p>
+            <p className="mt-2 text-sm text-white/50">للاستفسار عن الأصناف المتوفرة، تواصلوا معنا عبر واتساب.</p>
           </div>
-          <p className="mt-5 text-center text-xs text-white/35">صور المعرض الحالية توضيحية، ويمكن تحديثها بصور المنتجات الأصلية متى توفرت.</p>
         </div>
       </section>
 
