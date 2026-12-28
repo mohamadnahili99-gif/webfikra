@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/",
-        has: [{ type: "host", value: "aziz\\.webfikra\\.com" }],
+        has: [{ type: "host", value: "aziz.webfikra.com" }],
         destination: "/aziz",
       },
     ];
