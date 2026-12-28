@@ -63,41 +63,13 @@ export const metadata = {
 export default function AzizPage() {
   return (
     <main dir="rtl" className={`${cairo.className} min-h-screen bg-[#fbfaf7] text-[#292522]`}>
-      <header className="border-b border-[#eae6de] bg-white">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between px-4 py-3 sm:px-8 sm:py-4">
-          <div className="flex items-center gap-3">
-            <div className="h-[58px] w-[58px] overflow-hidden rounded-full border-[3px] border-[#ef642f] bg-black shadow-sm sm:h-[68px] sm:w-[68px]">
-              <img src="/frouj-aziz-logo.jpg" alt="شعار فروج العزيز" className="h-full w-full object-contain p-1" />
-            </div>
-            <div>
-              <div className="text-xl font-black tracking-tight sm:text-2xl">فروج العزيز</div>
-              <div className="mt-0.5 text-[10px] font-bold tracking-[.18em] text-[#a35a3b] sm:text-[11px]">FROUJ AL AZIZ</div>
-            </div>
-          </div>
-          <a href="tel:+96179432852" className="flex items-center gap-2 rounded-full bg-[#f3eee6] px-3 py-2 text-xs font-extrabold text-[#39312c] transition hover:bg-[#eee1d4] sm:px-4 sm:text-sm">
-            <span className="text-[#e65a2c]">☎</span><span dir="ltr">79 432 852</span>
-          </a>
+      <section className="mx-auto flex max-w-[1320px] flex-col items-center px-4 pb-9 pt-10 text-center sm:px-8 sm:pb-12 sm:pt-14">
+        <div className="mb-5 h-36 w-36 overflow-hidden rounded-full border-[4px] border-[#ef642f] bg-[#171717] shadow-[0_10px_35px_rgba(35,25,15,.14)] sm:mb-6 sm:h-44 sm:w-44">
+          <img src="/frouj-aziz-logo.jpg" alt="شعار فروج العزيز" className="h-full w-full object-contain p-1" />
         </div>
-      </header>
-
-      <section className="mx-auto max-w-[1320px] px-4 pb-7 pt-7 sm:px-8 sm:pb-10 sm:pt-10">
-        <div className="relative grid min-h-[230px] overflow-hidden bg-[#f0ece4] sm:min-h-[320px] md:grid-cols-[1fr_1.05fr]">
-          <div className="relative z-10 flex flex-col items-center justify-center px-5 py-8 text-center md:items-start md:px-12 md:text-right">
-            <div className="mb-3 h-1 w-14 bg-[#e95b2d]" />
-            <h1 className="text-[38px] font-black leading-tight tracking-tight text-[#24211f] sm:text-5xl md:text-[62px]">فروج العزيز</h1>
-            <p className="mt-3 text-sm font-bold text-[#a34b2b] sm:text-base">ذبح حلال طازج يومياً داخل المحل</p>
-            <div className="mt-6 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#e95b2d]" />
-              <span className="h-1.5 w-1.5 rounded-full bg-[#e95b2d]/50" />
-              <span className="h-1.5 w-1.5 rounded-full bg-[#e95b2d]/25" />
-            </div>
-          </div>
-          <div className="relative min-h-[190px] overflow-hidden sm:min-h-[280px]">
-            <img src="https://www.halalfreshmeatz.com/images/chicken_cuts.png" alt="قطع دجاج طازجة" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-l from-transparent via-[#f0ece4]/10 to-[#f0ece4]/50 md:bg-gradient-to-l md:from-transparent md:to-[#f0ece4]/10" />
-          </div>
-          <div className="absolute bottom-0 left-0 right-0 h-[5px] bg-gradient-to-l from-[#e95b2d] via-[#d8242f] to-[#f1a34c]" />
-        </div>
+        <h1 className="text-4xl font-black tracking-tight text-[#24211f] sm:text-5xl">فروج العزيز</h1>
+        <p className="mt-3 text-sm font-bold text-[#a34b2b] sm:text-base">ذبح حلال طازج يومياً داخل المحل</p>
+        <div className="mt-6 h-1 w-16 rounded-full bg-gradient-to-l from-[#e95b2d] to-[#d8242f]" />
       </section>
 
       <section className="mx-auto max-w-[1320px] px-4 pb-12 pt-5 sm:px-8 sm:pb-16 sm:pt-8">
@@ -120,8 +92,24 @@ export default function AzizPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[#eae6de] bg-white px-4 py-8 sm:px-8 sm:py-10">
-        <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-5">
+      <footer className="border-t border-[#eae6de] bg-white px-4 py-10 sm:px-8 sm:py-14">
+        <div className="mx-auto flex max-w-[1320px] flex-col items-center gap-6 text-center">
+          <div className="flex flex-col items-center gap-2">
+            <div className="grid h-11 w-11 place-items-center rounded-full bg-[#fff0e8] text-[#e95b2d]">
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </div>
+            <h2 className="text-xl font-black text-[#292522]">موقعنا</h2>
+            <p className="text-sm font-semibold text-[#70685f]">مقابل مسجد ومجمع خليل الرحمن</p>
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#f5f1e9] px-5 py-2.5 text-sm font-extrabold text-[#4a4037]">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#e95b2d]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
+            خدمة توصيل دليفري
+          </div>
+          <a href="https://wa.me/96179432852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20%D9%81%D8%B1%D9%88%D8%AC%20%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#20b968] px-7 py-3.5 text-base font-black text-white shadow-lg shadow-[#20b968]/20 transition hover:-translate-y-0.5 hover:bg-[#159957]">
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.12 0C5.56 0 .22 5.34.22 11.9c0 2.1.55 4.16 1.6 5.97L.12 24l6.28-1.65a11.9 11.9 0 0 0 5.7 1.45h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.49-8.42ZM12.11 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.38a9.86 9.86 0 1 1 8.38 4.63Zm5.42-7.39c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+            الطلب عبر واتساب
+          </a>
+          <div className="h-px w-full max-w-xs bg-[#eee8df]" />
           <div className="flex items-center gap-3">
             <SocialIcon href="https://wa.me/96179432852" label="WhatsApp" tone="bg-[#20b968] hover:bg-[#159957]">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.8 11.8 0 0 0 12.12 0C5.56 0 .22 5.34.22 11.9c0 2.1.55 4.16 1.6 5.97L.12 24l6.28-1.65a11.9 11.9 0 0 0 5.7 1.45h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.49-8.42ZM12.11 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.38a9.86 9.86 0 1 1 8.38 4.63Zm5.42-7.39c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.48-1.75-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
