@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9b45"/><stop offset="1" stop-color="#d51f2b"/></linearGradient></defs>
+  <rect width="600" height="600" rx="300" fill="#101010"/>
+  <circle cx="300" cy="300" r="274" fill="#171717" stroke="url(#ring)" stroke-width="12"/>
+  <circle cx="300" cy="300" r="245" fill="none" stroke="#f5e7c7" stroke-width="5"/>
+  <circle cx="300" cy="270" r="190" fill="#f05a24"/>
+  <text x="300" y="310" text-anchor="middle" font-size="190">🐓</text>
+  <text x="300" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="72" font-weight="900" fill="#e52b2b" stroke="#f7e7c8" stroke-width="3" paint-order="stroke">فروج العزيز</text>
+  <text x="300" y="535" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="700" fill="#f7e7c8">79 432 852</text>
+</svg>
