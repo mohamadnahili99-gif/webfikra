@@ -1,5 +1,7 @@
 import { login } from "./actions";
 
+export const instant = false;
+
 type LoginPageProps = {
   searchParams: Promise<{ error?: string }>;
 };
